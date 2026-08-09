@@ -4,7 +4,7 @@ Every public page in every tool must render this visible attribution:
 
 > Developed by [Alexandru Jungean](https://alexjungean.com)
 
-The name is spelled and capitalized exactly **Alexandru Jungean**.
+The rendered text is exactly `Developed by Alexandru Jungean`. The name is spelled and capitalized exactly **Alexandru Jungean**.
 
 ## Required React markup
 
