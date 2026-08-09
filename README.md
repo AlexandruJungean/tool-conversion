@@ -1,59 +1,61 @@
-# FileFlip (`tools-conversion`)
+# FileFlip — Conversion Tool
 
-Universal file converter with SEO landing pages per conversion pair.
+A browser-first file converter, beginning with reliable image conversions and scalable SEO routes.
 
-A **Jungean Tools** project by Alexandru Jungean — visual brand aligned with [alexjungean.com](https://alexjungean.com).
+**Planned URL:** <https://convert.alexjungean.com>
+**Local WSL path:** `~/projects/tool-conversion`
+**GitHub:** `git@github.com:AlexandruJungean/tool-conversion.git`
+**Status:** planning/documentation scaffold; application code is not started
 
-| Item | Value |
-|---|---|
-| Working title | **FileFlip** (alts: Swapify, Morphit) |
-| Planned URL | `https://convert.alexjungean.com` |
-| Repo path (WSL) | `~/projects/tools-conversion` |
-| Stack | Next.js + TypeScript + Tailwind · Supabase · Cloudflare R2 · Netlify |
-| Stage | Documentation scaffold only (no app code yet) |
+> Convert images without giving up your files.
 
-## Tagline
+## Approved foundation
 
-> Flip any file. Any format.
+- Next.js App Router + TypeScript + Tailwind CSS
+- Supabase for database/auth when the approved scope requires persistence
+- Cloudflare R2 for private object storage when the approved scope requires blobs
+- Netlify for previews and production deployment
+- Dark visual system aligned with [alexjungean.com](https://alexjungean.com)
+- Anonymous primary workflow; accounts/premium features are later phases
 
-## MVP focus
+## MVP
 
-Image conversions client-side + a few document pairs; SEO pages for top conversion keywords.
+- Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
+- Select input files after choosing, or automatically detecting, a supported source format.
+- Choose target format and compatible quality/dimension settings.
+- Process up to 10 files with independent progress and errors.
+- Preview compatible outputs and download individual files or a ZIP.
+- Generate real, useful pages for implemented conversion pairs from one typed registry.
+- Keep the anonymous image-conversion path free of server uploads.
 
-## Read first
+## Read before implementation
 
-1. [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) — approved scope
-2. [START-PROMPT.md](START-PROMPT.md) — paste into a new Cursor chat to start building
-3. [docs/BRANDING-AND-DESIGN-SYSTEM.md](docs/BRANDING-AND-DESIGN-SYSTEM.md)
+1. [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
+2. [START-PROMPT.md](START-PROMPT.md)
+3. [docs/PRODUCT-SPEC.md](docs/PRODUCT-SPEC.md)
 4. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-5. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-6. [docs/PRODUCT-SPEC.md](docs/PRODUCT-SPEC.md)
-7. [docs/ROADMAP.md](docs/ROADMAP.md)
+5. [docs/SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md)
+6. [docs/BRANDING-AND-DESIGN-SYSTEM.md](docs/BRANDING-AND-DESIGN-SYSTEM.md)
+7. [docs/FOOTER-REQUIREMENT.md](docs/FOOTER-REQUIREMENT.md)
+8. [docs/SEO-AND-CONTENT.md](docs/SEO-AND-CONTENT.md)
+9. [docs/TESTING-AND-QUALITY.md](docs/TESTING-AND-QUALITY.md)
+10. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+11. [docs/ROADMAP.md](docs/ROADMAP.md)
+12. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
 
-## Exact WSL setup
-
-```bash
-source ~/.nvm/nvm.sh
-cd ~/projects/tools-conversion
-# After app scaffold exists:
-# npm install --ignore-scripts
-# npm run dev
-```
-
-Open with Cursor from WSL:
+## Open in Cursor
 
 ```bash
-cd ~/projects/tools-conversion
+cd ~/projects/tool-conversion
 cursor .
 ```
 
-## Infrastructure decisions
+Start a dedicated AI conversation by pasting the contents of `START-PROMPT.md`.
 
-- **Database / Auth:** Supabase
-- **Object storage:** Cloudflare R2 buckets (S3-compatible)
-- **Deploy:** Netlify
-- **Git remote:** SSH (`git@github.com:AlexandruJungean/tools-conversion.git`)
+## Required footer attribution
 
-## Related planning source
+Every public page must render:
 
-Parent plan lives in the portfolio repo: `TOOLS-PROJECTS-PLAN.md` (tool specs and freemium model). Brand chrome for this suite follows the portfolio design system, not the temporary accent colors listed only as product-option notes in that plan.
+> Developed by [Alexandru Jungean](https://alexjungean.com)
+
+The exact implementation contract is in `docs/FOOTER-REQUIREMENT.md`.

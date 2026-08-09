@@ -1,36 +1,37 @@
 # dependencies
 node_modules/
 .pnp
-.pnp.js
+.pnp.*
 
-# build
+# Next.js / generated
 .next/
 out/
 dist/
 build/
 .turbo/
+*.tsbuildinfo
+next-env.d.ts
 
-# env / secrets
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# secrets (keep the documented template)
 .env
 .env.*
 !.env.example
 
-# logs / os
+# local tooling / operating systems
+.cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.DS_Store
-Thumbs.db
-
-# editors
-.vscode/
-.idea/
-*.swp
-
-# test / coverage
-coverage/
-.nyc_output/
-
-# local caches
-.cache/
-*.tsbuildinfo

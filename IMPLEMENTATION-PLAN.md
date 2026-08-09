@@ -1,106 +1,103 @@
 # FileFlip — implementation plan
 
-**Status:** approved for documentation scaffold; app code not started  
-**Public URL (planned):** `https://convert.alexjungean.com`  
-**Owner brand:** Alexandru Jungean / alexjungean.com  
-**Deployment:** Netlify + Supabase + Cloudflare R2  
-**Estimated first engineering slice:** 3–7 focused days for MVP after scaffold
+**Repository:** `tool-conversion`
+**Production domain:** `https://convert.alexjungean.com`
+**Status:** approved plan; implementation not started
+**Last updated:** 2026-08-09
 
 ## 1. Product decision
 
-Build **FileFlip** (Swapify, Morphit as fallback names if domain/brand conflicts appear).
+A browser-first file converter, beginning with reliable image conversions and scalable SEO routes.
 
-One-liner: Universal file converter with SEO landing pages per conversion pair.
+Public tagline:
 
-Tagline: *Flip any file. Any format.*
+> Convert images without giving up your files.
 
-Primary search intent: convert png to webp, pdf to docx online, file converter online.
+The product is independently implemented. Similar products may establish the
+category, but their code, brand, copy, and interface are not implementation sources.
 
-## 2. Scope
+## 2. MVP scope
 
-### Included in MVP
+- Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
+- Select input files after choosing, or automatically detecting, a supported source format.
+- Choose target format and compatible quality/dimension settings.
+- Process up to 10 files with independent progress and errors.
+- Preview compatible outputs and download individual files or a ZIP.
+- Generate real, useful pages for implemented conversion pairs from one typed registry.
+- Keep the anonymous image-conversion path free of server uploads.
 
-- Image conversions client-side + a few document pairs; SEO pages for top conversion keywords.
-- Dark UI matching portfolio branding
-- Mobile-responsive single-purpose interface
-- Download/export without signup
-- Basic SEO: metadata, Open Graph, `robots.txt`, sitemap stub, `llms.txt` stub
-- Footer credit: “A tool by Alexandru Jungean” linking to `https://alexjungean.com`
+## 3. Explicit non-goals
 
-### Explicitly excluded from MVP
+- PDF/DOCX, audio, video, HEIC, TIFF, ICO, and arbitrary SVG conversion in the first release.
+- Pretending Canvas output is lossless or that every browser supports every codec.
+- Accounts, payments, API access, or asynchronous server conversion jobs.
 
-- Video conversion, unlimited batch, API, custom output settings.
-- Stripe / payments
-- Aggressive marketing landing fluff that delays the tool itself
-- Uploading private user files to third-party “black box” APIs when client-side is viable
+## 4. Routes
 
-## 3. Architecture
+- `/` — converter with source and target selectors
+- `/convert/[pair]` — implemented conversion pages generated from a typed registry
+- `/privacy` — client-side processing disclosure
+- `/terms` — acceptable use and warranty limitations
 
-```text
-Browser (Next.js UI)
-   |-- client-side processing when possible
-   |-- Netlify Functions / Edge for privileged server work
-   |
-   +--> Supabase (Auth, Postgres, RLS) when accounts or durable records are required
-   +--> Cloudflare R2 (private/public buckets) for temporary or durable blobs
-```
+## 5. Technical boundaries
 
-Notes:
+- **Application:** Next.js App Router, React, TypeScript, Tailwind CSS.
+- **Database/Auth:** Not required in the image-only MVP. Use it later for auth, quotas, jobs, and API keys.
+- **Object storage:** Not required in the image-only MVP. Later server jobs must upload directly to private R2 using short-lived signed URLs.
+- **Hosting:** Hosts Next.js. Heavy FFmpeg/office conversion must not be assumed to fit Netlify Functions.
+- **Dependencies:** use package managers to install current stable releases; never invent versions.
+- **Secrets:** server-only keys must never use a `NEXT_PUBLIC_` prefix.
+- **Supabase:** enable RLS for every exposed table and never expose the secret/service key.
 
-- Cloudflare R2 will store temporary conversion artifacts and optional user uploads.
-- Supabase is reserved for auth, quotas, and premium metadata after MVP.
-- Prefer privacy-preserving client-side processing for free image workflows.
+## 6. Delivery phases
 
-### Likely libraries
+### Phase 0 — foundation
 
-Client: Canvas / WASM sharp where feasible, ffmpeg.wasm for audio MVP experiments  
-Server later: puppeteer/html-to-pdf, mammoth, server FFmpeg
+1. Scaffold Next.js with strict TypeScript, Tailwind, ESLint, tests, and Netlify config.
+2. Implement portfolio-aligned tokens, shared layout, responsive footer, metadata, sitemap, and robots rules.
+3. Create typed domain models and adapters before the feature UI.
+4. Add `.env.example`; validate required variables at the server boundary.
+5. Record exact installed versions and commands in `docs/CURRENT-STATE.md`.
 
-## 4. Branding
+### Phase 1 — vertical MVP
 
-See `docs/BRANDING-AND-DESIGN-SYSTEM.md`. Portfolio tokens are mandatory for shell chrome.
-Product accent nuance is allowed only as a secondary accent, never as a purple-indigo AI-default theme.
+1. Implement one complete happy path from input to result.
+2. Add validation, errors, cancellation/retry where relevant, and loading states.
+3. Add unit/integration tests around the trust boundary.
+4. Verify privacy claims using browser network inspection.
 
-## 5. Domains and SEO
+### Phase 2 — hardening
 
-Planned subdomain: `convert.alexjungean.com`.
+1. Complete the approved MVP scope.
+2. Run accessibility, responsive, security, and failure-path tests.
+3. Deploy a Netlify preview and verify headers/metadata.
+4. Update docs with evidence; do not mark unimplemented features complete.
 
-Subdomains under `alexjungean.com` do **not** automatically hurt the main portfolio SEO.
-Google largely treats them as separate properties. Risks appear only if:
+### Phase 3 — production release
 
-- you duplicate thin content across subdomain and apex
-- you target identical commercial keywords with competing pages and no clear canonical strategy
+1. Provision/attach production services only with explicit user authorization.
+2. Configure `https://convert.alexjungean.com`, DNS, environment variables, and monitoring.
+3. Run the release checklist and a real production smoke test.
 
-Mitigations:
+## 7. Security/privacy requirements
 
-- Unique title/H1/meta per tool
-- Cross-link suite pages with descriptive anchors
-- Keep portfolio case-study pages distinct from tool utility pages
-- Consider a dedicated `.app` domain later if a tool wins enough organic traffic to justify brand split
+- Validate decoded content and output type; extensions alone are untrusted.
+- Do not inject user-provided SVG/HTML into the DOM. SVG support requires sanitization and a separate threat review.
+- Revoke object URLs and bound concurrent decoding to avoid memory exhaustion.
+- No filenames, file contents, previews, or derived content in analytics.
+- Unsupported pairs must return a clear UI state and a real 404 for nonexistent SEO routes.
 
-## 6. Phases
+## 8. Definition of done
 
-### Phase 0 — Scaffold (this repo state)
+- Every published pair is driven by the same typed registry used by the converter.
+- Pixel dimensions and selected quality behave consistently for batch outputs.
+- Source bytes remain local in the anonymous MVP.
+- Unsupported pair routes produce a 404 and are absent from the sitemap.
+- The primary workflow is usable by keyboard and on a narrow viewport.
 
-- Docs + env examples + Netlify placeholder
-- No production traffic promise
+Additional release requirements:
 
-### Phase 1 — MVP tool
-
-- Working core UX on `convert.alexjungean.com`
-- Deploy preview on Netlify
-
-### Phase 2 — Hardening
-
-- Tests, a11y pass, analytics, rate limits where needed
-
-### Phase 3 — Premium
-
-- Auth via Supabase, paid features, API keys
-
-## 7. Definition of done for MVP
-
-- User can complete the primary action in under 60 seconds without an account
-- Branding recognizably matches alexjungean.com
-- Deployed on Netlify with env vars documented
-- No secrets in git
+- `npm run lint`, `npm run typecheck`, tests, and production build all pass.
+- WCAG 2.2 AA basics: keyboard workflow, visible focus, labels, contrast, and reduced motion.
+- Every public page includes the exact footer attribution from `docs/FOOTER-REQUIREMENT.md`.
+- No secrets, generated output, user files, or local environment values are committed.

@@ -2,49 +2,51 @@
 
 ## Environments
 
-| Env | URL | Notes |
-|---|---|---|
-| Local | `http://localhost:3000` | WSL `~/projects/tools-conversion` |
-| Preview | Netlify Deploy Preview | Per PR |
-| Production | `https://convert.alexjungean.com` | Cloudflare DNS CNAME → Netlify |
-
-## DNS (Cloudflare)
-
-1. Add CNAME `convert` → Netlify site hostname
-2. Enable proxied/orange-cloud only if you accept Cloudflare SSL mode compatible with Netlify
-3. Alternative: Cloudflare DNS-only (grey cloud) + Netlify TLS
+| Environment | URL |
+|---|---|
+| Local | `http://localhost:3000` |
+| Preview | Netlify Deploy Preview |
+| Production | `https://convert.alexjungean.com` |
 
 ## Netlify
 
-- Build command: `npm ci --ignore-scripts && npm run build`
-- Node 22
-- Configure env vars from `.env.example`
-- Attach custom domain `convert.alexjungean.com`
+- Link this repository as a separate Netlify site.
+- Build with `npm ci --ignore-scripts && npm run build`.
+- Use Node 22 unless the installed Next.js version requires a documented change.
+- Configure environment variables in Netlify, never in committed files.
+- Verify the Next.js adapter/build behavior against current Netlify documentation.
 
 ## Supabase
 
-- One project per tool initially (avoid premature shared multi-tenant platform)
-- Enable Email + Google auth only when premium/account features start
-- RLS on from day one for any user-owned rows
+Not required in the image-only MVP. Use it later for auth, quotas, jobs, and API keys.
+
+Use one Supabase project per product initially. Keep migrations in `supabase/migrations`.
+Before applying remote schema changes, inspect the target project, enable RLS, run
+advisors, and obtain explicit authorization for the remote change.
 
 ## Cloudflare R2
 
-- Create bucket per environment (`tools-conversion-dev`, `tools-conversion-prod`)
-- Private by default; public only for intentionally public assets
-- Lifecycle rules to expire temporary objects (recommended: 24h for transient converts)
+Do not provision a bucket for the MVP unless the implementation plan explicitly activates it.
 
-## Git
+Not required in the image-only MVP. Later server jobs must upload directly to private R2 using short-lived signed URLs.
 
-Remote must remain SSH:
+## DNS
 
-```bash
-git remote -v
-# origin  git@github.com:AlexandruJungean/tools-conversion.git
+Add the `convert` subdomain in Cloudflare only after the
+Netlify production site is ready. Follow Netlify's current custom-domain target;
+do not guess a CNAME. Verify TLS and canonical redirects after DNS propagation.
+
+## SSH repository
+
+```text
+git@github.com:AlexandruJungean/tool-conversion.git
 ```
 
-If SSH agent lacks the key in a fresh WSL session:
+In a fresh WSL session, unlock the existing passphrase-protected key before Git:
 
 ```bash
 eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
 ```
+
+Do not replace the saved `origin` URL with HTTPS.

@@ -1,26 +1,35 @@
 # Roadmap
 
-## Now
+## Now — documentation foundation
 
-- [x] Private GitHub repo `tools-conversion`
-- [x] Local clone under `~/projects/tools-conversion`
-- [x] Planning docs + branding tokens + deployment notes
-- [ ] Phase 0 app scaffold (Next.js)
+- [x] Private GitHub repository `AlexandruJungean/tool-conversion`
+- [x] WSL folder `~/projects/tool-conversion`
+- [x] SSH `origin`
+- [x] Product, architecture, security, branding, SEO, testing, and deployment plans
+- [x] Dedicated `START-PROMPT.md`
+- [ ] Next.js application scaffold
 
-## Next
+## Next — MVP
 
-- [ ] MVP features: Image conversions client-side + a few document pairs; SEO pages for top conversion keywords.
-- [ ] Netlify production domain `convert.alexjungean.com`
-- [ ] Basic analytics
+- [ ] Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
+- [ ] Select input files after choosing, or automatically detecting, a supported source format.
+- [ ] Choose target format and compatible quality/dimension settings.
+- [ ] Process up to 10 files with independent progress and errors.
+- [ ] Preview compatible outputs and download individual files or a ZIP.
+- [ ] Generate real, useful pages for implemented conversion pairs from one typed registry.
+- [ ] Keep the anonymous image-conversion path free of server uploads.
+
+## Release
+
+- [ ] Netlify preview validated
+- [ ] Required automated checks pass
+- [ ] Security/privacy claims verified
+- [ ] Production services provisioned with approval
+- [ ] `convert.alexjungean.com` DNS and TLS verified
+- [ ] Search Console/sitemap configured for indexable routes
 
 ## Later
 
-- [ ] Video conversion, unlimited batch, API, custom output settings.
-- [ ] Public README polish / Product Hunt soft launch
-- [ ] Optional dedicated `.app` domain if organic demand justifies brand split
-
-## Non-goals this quarter
-
-- Shared auth platform across all tools
-- Mobile native apps
-- Guaranteeing unlimited server-side video at zero cost
+- [ ] PDF/DOCX, audio, video, HEIC, TIFF, ICO, and arbitrary SVG conversion in the first release.
+- [ ] Pretending Canvas output is lossless or that every browser supports every codec.
+- [ ] Accounts, payments, API access, or asynchronous server conversion jobs.
