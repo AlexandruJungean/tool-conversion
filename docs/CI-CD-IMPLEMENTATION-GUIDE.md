@@ -72,6 +72,24 @@ remote converter.
 - DNS/TLS for `convert.alexjungean.com` configured after the first approved
   production deploy is ready.
 
+### GitHub Actions runtime baseline (August 2026)
+
+Before activating any workflow, verify the current official action release and
+confirm its `action.yml` uses `runs.using: node24`. The minimum approved baseline
+at the date of this guide is:
+
+- `actions/checkout@v7`;
+- `actions/setup-node@v7` for Node workflows;
+- `astral-sh/setup-uv@v10` for Python/uv workflows, when applicable;
+- `gitleaks/gitleaks-action@v3` for Gitleaks, when applicable.
+
+The `node-version` input selects the application runtime and is independent from
+the action's internal Node 24 runtime. Do not copy older Node 20 action majors or
+use `ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION`. Configure Dependabot for
+`github-actions` updates after the workflow is activated.
+
+---
+
 ## 3. Intended workflow files, jobs, and triggers
 
 The following display names are stable branch-protection interfaces.
