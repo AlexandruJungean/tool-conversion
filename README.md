@@ -40,8 +40,9 @@ A browser-first file converter, beginning with reliable image conversions and sc
 8. [docs/SEO-AND-CONTENT.md](docs/SEO-AND-CONTENT.md)
 9. [docs/TESTING-AND-QUALITY.md](docs/TESTING-AND-QUALITY.md)
 10. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-11. [docs/ROADMAP.md](docs/ROADMAP.md)
-12. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
+11. [docs/CI-CD-IMPLEMENTATION-GUIDE.md](docs/CI-CD-IMPLEMENTATION-GUIDE.md)
+12. [docs/ROADMAP.md](docs/ROADMAP.md)
+13. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
 
 ## Open in Cursor
 
