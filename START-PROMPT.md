@@ -8,7 +8,10 @@ Copy everything below the separator into a new Cursor conversation opened from
 You are implementing **FileFlip (Conversion Tool)** in the private repository
 `tool-conversion`, located at `~/projects/tool-conversion` in Ubuntu/WSL.
 
-Goal: Build the image-conversion MVP and its first genuinely useful, registry-driven SEO routes.
+Goal: Complete **Phase 0 only**: scaffold the local application and establish
+the typed pair registry, synthetic fixtures, browser capability evidence,
+privacy proofs, and measured resource ceilings. Do not implement or publish the
+full MVP or pair SEO routes.
 
 Before changing files, read in full:
 
@@ -23,16 +26,18 @@ broaden the product.
 Hard platform constraints:
 
 - Next.js App Router + React + TypeScript + Tailwind CSS
-- Netlify for deploy/previews
-- Supabase for database/auth only where this MVP plan requires it
-- Cloudflare R2 for object storage only where this MVP plan requires it
+- `netlify.toml` is a non-runnable planning scaffold; do not deploy or create a
+  Netlify site until package, lockfile, scripts, local build, tests, and release
+  controls exist and pass
+- No Supabase, Cloudflare R2, database, auth, storage, upload endpoint, remote
+  processing service, or remote resource is part of Phase 0 or the anonymous MVP
 - Git origin remains SSH: `git@github.com:AlexandruJungean/tool-conversion.git`
 - Production domain: `https://convert.alexjungean.com`
 - Use current stable dependencies installed through npm; do not invent versions
-- Before implementing Supabase behavior, verify current official Supabase docs
-- RLS on every table in an exposed schema; secret/service keys remain server-only
 - Do not provision paid resources, alter DNS, or mutate a remote Supabase project
   without explicit user authorization
+- Do not create workflows, CI, or deployment automation. Do not commit or push
+  unless the user explicitly authorizes that separate action
 
 Branding requirements:
 
@@ -45,45 +50,63 @@ Branding requirements:
   with `rel="noopener noreferrer"`; copy the required JSX from
   `docs/FOOTER-REQUIREMENT.md` and test it
 
-Approved MVP:
+Approved product contract (documentation/registry source of truth):
 
-- Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
-- Select input files after choosing, or automatically detecting, a supported source format.
-- Choose target format and compatible quality/dimension settings.
-- Process up to 10 files with independent progress and errors.
-- Preview compatible outputs and download individual files or a ZIP.
-- Generate real, useful pages for implemented conversion pairs from one typed registry.
-- Keep the anonymous image-conversion path free of server uploads.
+- The registry is exactly `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`,
+  `PNG → WebP`, `WebP → JPEG`, and `WebP → PNG`.
+- Tool routes are 100% local: no analytics, telemetry, third-party scripts,
+  remote codecs, uploads, fingerprints, filenames, file-linked dimensions,
+  source bytes, or derived bytes may leave the browser.
+- Assets and codecs must be bundled and served from the same origin.
+- Preserve visual orientation while stripping metadata by default. Preserve
+  alpha in PNG/WebP outputs. Flatten JPEG output onto default white (`#FFFFFF`)
+  or a user-selected background chosen before conversion.
+- Reject animation, AVIF, SVG, same-format conversion, malformed/truncated
+  input, unsupported MIME/signature/extension combinations, failed capability
+  probes, and resources above measured ceilings. Never fall back to a server or
+  another format.
 
 Explicitly out of scope:
 
-- PDF/DOCX, audio, video, HEIC, TIFF, ICO, and arbitrary SVG conversion in the first release.
-- Pretending Canvas output is lossless or that every browser supports every codec.
-- Accounts, payments, API access, or asynchronous server conversion jobs.
+- Any Phase 1 product UI or SEO pair route beyond the minimum local harness
+  needed to prove Phase 0.
+- Identity conversion, animation, AVIF, SVG, PDF/DOCX, audio/video, HEIC, TIFF,
+  ICO, accounts, payments, API access, server jobs, analytics, and telemetry.
+- Any support/privacy/capacity claim without browser and network evidence.
 
 
 
-Work autonomously through the local MVP while staying inside this scope:
+Work autonomously only through this local Phase 0 scope:
 
 1. Inspect the repository and report any pre-existing changes before editing.
-2. Scaffold the app with strict TypeScript, lint, typecheck, Vitest, Playwright,
-   Tailwind, metadata, robots/sitemap, environment validation, and Netlify support.
-3. Implement the shared portfolio-aligned shell and mandatory footer.
-4. Build one end-to-end vertical path first, then complete the approved MVP.
-5. Add product-specific validation, safe error handling, loading/progress states,
-   unit/component tests, and at least one relevant E2E happy path plus failure path.
-6. Verify privacy/security claims with tests and browser/network evidence.
-7. Run lint, typecheck, tests, E2E where environment permits, and production build.
-8. Update `docs/CURRENT-STATE.md` and `docs/ROADMAP.md` with exact evidence,
-   remaining limitations, setup commands, and next step.
+2. Scaffold strict TypeScript, lint, typecheck, Vitest, Playwright, Tailwind, and
+   the minimum local worker/codec harness needed for measurements. Use current
+   stable npm dependencies; create or regenerate `package-lock.json`, verify it
+   matches `package.json`, and prove `npm ci` works in Phase 0. Creating or
+   verifying the lockfile does not authorize a commit or push.
+3. Implement one typed registry containing only the six approved directed pairs
+   and the exact MIME/signature/extension rules in `docs/PRODUCT-SPEC.md`.
+4. Create only synthetic, redistributable fixtures; cover full decode, malformed/
+   truncated files, metadata/orientation, alpha, JPEG background flattening,
+   animation/AVIF/SVG rejection, MIME/extension mismatch, and output signatures.
+5. Probe decode and encode in the approved browser/device matrix. Measure
+   per-file bytes, decoded pixels, longest edge, batch totals, concurrency,
+   timeout, and peak memory, then propose conservative ceilings from evidence.
+6. Intercept every tool-route request. Prove initial requests are same-origin,
+   no file-linked data or fingerprint is emitted, and all six pairs work offline
+   after bundled assets/codecs load.
+7. Run local lint, typecheck, tests, and a clean production build. Do not invoke
+   Netlify, generate pair routes, or add workflow files.
+8. Update `docs/CURRENT-STATE.md` and `docs/ROADMAP.md` with exact versions,
+   commands, measurements, pass/fail evidence, and unresolved gates.
+9. Stop and request explicit approval before any Phase 1/full-MVP work.
 
 Do not add premium features, payments, fake testimonials/statistics, unimplemented
 SEO claims, or unrelated refactors. Do not commit secrets or user-generated data.
-If credentials are unavailable, implement local adapters/migrations and document the
-exact blocked remote step instead of faking it.
+No credentials or remote adapters are required or permitted for Phase 0.
 
-At completion, summarize changed files, commands and results, privacy/security
-evidence, and any remaining blocker. Do not create a Git commit unless I explicitly
-ask for one in that conversation.
+At completion, summarize changed files, commands/results, compatibility and
+resource measurements, privacy/offline evidence, and every remaining gate. Do
+not create a Git commit unless I explicitly ask for one in that conversation.
 
 ---

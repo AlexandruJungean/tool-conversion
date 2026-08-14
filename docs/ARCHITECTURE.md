@@ -4,25 +4,29 @@
 
 ```text
 User files
--> signature/decoder validation
--> browser or WASM decode
--> transform + encode in Web Worker
--> Blob result
--> local download / ZIP
+-> MIME/extension + byte-signature + still-image validation
+-> full local decode + orientation normalization
+-> measured resource/capability gate
+-> transform + bundled same-origin worker/codec encode
+-> output MIME/signature verification
+-> local Blob preview/download or client-created ZIP
 
 Typed conversion registry
 -> tool configuration
 -> route metadata + copy
 -> sitemap entries
+
+Pairs: JPEG -> PNG, JPEG -> WebP, PNG -> JPEG, PNG -> WebP,
+       WebP -> JPEG, WebP -> PNG only.
 ```
 
 ## Platform responsibilities
 
 | Platform | Responsibility |
 |---|---|
-| Next.js / Netlify | UI, SEO, validation, and bounded control-plane endpoints |
-| Supabase | Not required in the image-only MVP. Use it later for auth, quotas, jobs, and API keys. |
-| Cloudflare R2 | Not required in the image-only MVP. Later server jobs must upload directly to private R2 using short-lived signed URLs. |
+| Browser | Validation, decode, orientation, transform/encode, alpha handling, preview, ZIP, and cleanup |
+| Next.js / Netlify | Future UI/SEO documents and bundled same-origin static application/codec assets only |
+| Supabase / object storage / remote codecs | Prohibited from the anonymous MVP and tool routes |
 
 ## Repository target
 
@@ -31,23 +35,62 @@ src/
   app/              # routes, metadata, server boundaries
   components/       # accessible reusable UI
   features/         # product-specific UI + domain orchestration
-  lib/              # env, security, external clients, utilities
+  lib/              # env, pair registry, security, browser utilities
   types/            # stable shared types only
 tests/              # integration/e2e where separation is useful
-supabase/
-  migrations/       # only when the product requires persistence
 public/
   fonts/            # licensed/self-hosted Clash Display + Inter assets
+  codecs/           # bundled same-origin codec assets, if the measured design requires them
 ```
 
 Adapt the structure to the actual scaffold; do not add empty abstraction layers.
 
 ## Engineering rules
 
-- Server-only modules use clear boundaries and never enter client bundles.
-- Environment validation fails early with safe messages.
-- External APIs/storage are behind small typed adapters.
+- Tool routes contain no external API, analytics, telemetry, upload, remote
+  codec, database, or storage adapter.
+- Environment validation fails early with safe messages; the MVP environment
+  contract contains only public site identity/configuration.
 - User-provided content is untrusted at every boundary.
-- Expensive browser work uses Web Workers where practical.
-- Feature flags/limits are configured, documented, and enforced server-side when security-relevant.
+- Expensive browser work uses a bundled same-origin worker when the browser
+  capability gate passes; unsupported capability produces a local error.
+- One typed registry is the only source for six pair choices, routes, sitemap,
+  metadata, MIME values, signatures, extensions, encoder choices, and tests.
+- JPEG target conversion composites alpha onto the background selected before
+  processing, initialized to white (`#FFFFFF`). PNG/WebP targets preserve alpha.
+- Resource ceilings are not guessed. Phase 0 measures per-file bytes, decoded
+  pixels, longest edge, aggregate batch bytes/pixels, concurrency, timeout, and
+  peak memory across the approved browser/device matrix. Exact approved values
+  are then configured client-side and tested at both sides of each boundary.
 - No shared service across the five tools until two implemented products prove the same stable need.
+
+## Browser capability gate
+
+For each registry row, a runtime probe must use a synthetic source fixture to
+complete full decode and target encode, then verify non-empty output, canonical
+target MIME, and byte signature. The pair remains disabled if any check fails;
+there is no server or alternate-format fallback. The release itself is blocked
+until the Phase 0 compatibility matrix passes all six pairs in every approved
+target browser and records exact browser/OS versions.
+
+AVIF has no registry entry or route. It stays unpublished unless a separately
+approved future compatibility matrix and product/security review establish a
+new release.
+
+## Memory and object lifecycle
+
+- Create object URLs only for local preview/download Blobs.
+- Revoke replaced URLs immediately after their consumer releases them; revoke
+  remaining URLs on item removal, completed-download cleanup, batch reset, and
+  route unmount. Never revoke a URL while an active preview/download still needs it.
+- On cancellation/reset/unmount, terminate workers, cancel queued work, drop
+  ArrayBuffer/ImageBitmap/Blob references, and clear timers/listeners.
+- Bound queue concurrency and decoded memory using the Phase 0 measurements.
+
+## Network boundary
+
+Initial route and codec loading may issue same-origin static GET requests only.
+No third-party script/resource is allowed. After those bundled assets load,
+selecting, inspecting, processing, previewing, retrying, and downloading files
+must issue zero network requests and all six pairs must succeed while the
+browser context is offline.
