@@ -10,9 +10,13 @@ Avoid duplicating portfolio case-study copy on the tool.
 
 ## Indexing plan
 
-- Create pages only for conversion pairs available in production.
+- Create pages only for implemented, tested rows from the exact registry:
+  `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`,
+  `WebP → JPEG`, and `WebP → PNG`.
 - Each page needs unique explanatory copy, examples, limitations, and FAQ—not template-spun filler.
 - Use canonical URLs and include only indexable implemented pairs in the sitemap.
+- Identity pairs and every non-registry pair return 404 and remain absent from
+  metadata and sitemap. AVIF and SVG remain unpublished.
 
 ## Required metadata
 
@@ -28,5 +32,7 @@ Avoid duplicating portfolio case-study copy on the tool.
 - No “secure”, “private”, “encrypted”, “unlimited”, or “zero knowledge” claim without
   a precise definition and test evidence.
 - Tool pages solve the query first; supporting copy follows the functional UI.
+- Tool/content routes load only bundled same-origin assets and no analytics,
+  telemetry, third-party script, remote codec, or upload client.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.

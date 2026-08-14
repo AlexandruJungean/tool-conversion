@@ -1,6 +1,7 @@
 # FileFlip — Conversion Tool
 
-A browser-first file converter, beginning with reliable image conversions and scalable SEO routes.
+A planned browser-first image converter whose registry-driven routes will be
+published only after their release gates pass.
 
 **Planned URL:** <https://convert.alexjungean.com>
 **Local WSL path:** `~/projects/tool-conversion`
@@ -9,24 +10,41 @@ A browser-first file converter, beginning with reliable image conversions and sc
 
 > Convert images without giving up your files.
 
-## Approved foundation
+## Planned foundation
 
-- Next.js App Router + TypeScript + Tailwind CSS
-- Supabase for database/auth when the approved scope requires persistence
-- Cloudflare R2 for private object storage when the approved scope requires blobs
-- Netlify for previews and production deployment
+- Next.js App Router + TypeScript + Tailwind CSS will provide the application scaffold.
+- Netlify is the planned preview and production host after all release gates pass.
 - Dark visual system aligned with [alexjungean.com](https://alexjungean.com)
-- Anonymous primary workflow; accounts/premium features are later phases
+- The anonymous tool workflow will require no database, authentication, object storage,
+  upload endpoint, analytics, or telemetry.
 
-## MVP
+## Approved MVP contract
 
-- Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
-- Select input files after choosing, or automatically detecting, a supported source format.
-- Choose target format and compatible quality/dimension settings.
-- Process up to 10 files with independent progress and errors.
-- Preview compatible outputs and download individual files or a ZIP.
-- Generate real, useful pages for implemented conversion pairs from one typed registry.
-- Keep the anonymous image-conversion path free of server uploads.
+- The conversion registry will contain exactly six directed pairs:
+  `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`,
+  `WebP → JPEG`, and `WebP → PNG`.
+- Source and derived bytes, filenames, file-linked dimensions, previews, or
+  fingerprints will never leave the browser.
+- Tool routes will load no analytics, telemetry, third-party scripts, remote
+  codecs, or upload clients. All application assets and codecs will be bundled
+  and served from the same origin.
+- Orientation will be applied to pixels before metadata is stripped by default.
+  PNG/WebP outputs will preserve alpha; JPEG outputs will flatten transparency
+  onto default white (`#FFFFFF`) or a user-selected background chosen before conversion.
+- Animated input, SVG, AVIF, malformed/truncated files, identity conversions,
+  and every pair outside the registry will be rejected locally.
+- Implemented pair pages, UI choices, sitemap entries, metadata, and tests will
+  derive from the same registry.
+
+Exact file signatures, browser gates, cleanup rules, fixtures, and Phase 0
+measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
+`docs/ARCHITECTURE.md`, and `docs/TESTING-AND-QUALITY.md`.
+
+## Current authorization gate
+
+Only Phase 0 scaffold, registry, synthetic-fixture, capability, privacy-proof,
+and resource-measurement work is authorized by `START-PROMPT.md`. Phase 1 MVP
+implementation must wait for recorded Phase 0 evidence and separate user approval.
 
 ## Read before implementation
 

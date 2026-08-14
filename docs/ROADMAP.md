@@ -7,19 +7,36 @@
 - [x] SSH `origin`
 - [x] Product, architecture, security, branding, SEO, testing, and deployment plans
 - [x] Dedicated `START-PROMPT.md`
-- [ ] Next.js application scaffold
+- [ ] Phase 0 Next.js application scaffold and typed registry
 
-## Next — MVP
+## Next — Phase 0 only
 
-- [ ] Convert JPEG, PNG, and WebP in-browser; add AVIF only when codec tests pass.
-- [ ] Select input files after choosing, or automatically detecting, a supported source format.
-- [ ] Choose target format and compatible quality/dimension settings.
-- [ ] Process up to 10 files with independent progress and errors.
-- [ ] Preview compatible outputs and download individual files or a ZIP.
-- [ ] Generate real, useful pages for implemented conversion pairs from one typed registry.
-- [ ] Keep the anonymous image-conversion path free of server uploads.
+- [ ] Scaffold local tooling without workflows, CI, deploys, or remote resources.
+- [ ] Implement exactly `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`,
+      `PNG → WebP`, `WebP → JPEG`, and `WebP → PNG` in one typed registry.
+- [ ] Add synthetic fixtures for signatures, MIME/extensions, malformed/truncated
+      inputs, orientation/metadata, alpha/JPEG flattening, animation, AVIF/SVG,
+      unsupported pairs, and object URL cleanup.
+- [ ] Record decode/encode capability results across the approved browser/device matrix.
+- [ ] Measure and propose conservative per-file, pixel, edge, batch, concurrency,
+      timeout, and memory ceilings.
+- [ ] Prove same-origin-only loading, zero processing requests, and offline
+      processing for all six pairs after bundled assets/codecs load.
+- [ ] Run all local checks and a clean production build, update evidence, and
+      stop for explicit Phase 1 approval.
 
-## Release
+## Phase 1 — blocked pending approval
+
+- [ ] Build registry-driven source/target choices and batch conversion.
+- [ ] Preserve visual orientation and strip metadata by default.
+- [ ] Preserve PNG/WebP alpha and flatten JPEG onto preselected default white or
+      the user's chosen background.
+- [ ] Generate only implemented registry pair routes, metadata, and sitemap entries.
+- [ ] Enforce measured ceilings, runtime capability gates, and complete cleanup.
+
+Phase 1 is not authorized until every Phase 0 gate passes and the user approves it.
+
+## Release — future, gated
 
 - [ ] Netlify preview validated
 - [ ] Required automated checks pass
@@ -28,8 +45,11 @@
 - [ ] `convert.alexjungean.com` DNS and TLS verified
 - [ ] Search Console/sitemap configured for indexable routes
 
-## Later
+## Outside the approved roadmap
 
-- [ ] PDF/DOCX, audio, video, HEIC, TIFF, ICO, and arbitrary SVG conversion in the first release.
-- [ ] Pretending Canvas output is lossless or that every browser supports every codec.
-- [ ] Accounts, payments, API access, or asynchronous server conversion jobs.
+AVIF, SVG, animation, identity pairs, non-registry pairs, PDF/DOCX, audio/video,
+HEIC, TIFF, ICO, accounts, payments, API access, server jobs, remote codecs,
+uploads, analytics, and telemetry are prohibitions—not future checklist items.
+They remain unavailable unless a separate product/security proposal, browser
+evidence, and explicit approval establish a new release scope. In particular,
+AVIF stays unpublished until a future compatibility matrix is separately approved.
