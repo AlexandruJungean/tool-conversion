@@ -94,3 +94,16 @@ No third-party script/resource is allowed. After those bundled assets load,
 selecting, inspecting, processing, previewing, retrying, and downloading files
 must issue zero network requests and all six pairs must succeed while the
 browser context is offline.
+
+## Interaction performance boundary
+
+The typed registry drives source detection, homepage default targets, visible
+target choices, pair routes, metadata, sitemap, and tests. Tool routes perform
+no blocking data fetch. Heavy same-origin codecs load lazily/at idle and work
+executes in bounded workers selected by Phase 0 measurements.
+
+A batch is source-homogeneous: the first valid file establishes the source.
+Mismatched files receive per-file errors and are never silently converted
+through an unregistered path. Target/background/quality/dimension changes
+cancel stale work, invalidate affected outputs, and schedule one fresh job per
+file without full-page navigation.

@@ -78,3 +78,15 @@ Every public page must render:
 > Developed by [Alexandru Jungean](https://alexjungean.com)
 
 The exact implementation contract is in `docs/FOOTER-REQUIREMENT.md`.
+
+## First-page efficiency contract
+
+The homepage and every implemented pair page open directly on the file
+drop/picker. Pair pages already know the target; the homepage detects the
+source locally, preselects a registry-valid target, and converts immediately.
+A compact target selector remains visible, while quality and dimensions stay
+in collapsed **Advanced settings**.
+
+Numeric encoder defaults and resource ceilings must be selected from Phase 0
+browser evidence. See the normative
+[`docs/UX-AND-INTERACTION.md`](docs/UX-AND-INTERACTION.md).

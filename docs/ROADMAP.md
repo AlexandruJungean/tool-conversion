@@ -53,3 +53,11 @@ uploads, analytics, and telemetry are prohibitions—not future checklist items.
 They remain unavailable unless a separate product/security proposal, browser
 evidence, and explicit approval establish a new release scope. In particular,
 AVIF stays unpublished until a future compatibility matrix is separately approved.
+
+## Interaction-efficiency gates
+
+- [x] Document detection-first and pair-route quick paths.
+- [x] Define registry-valid recommended homepage targets.
+- [ ] Benchmark encoder defaults, concurrency, and resource ceilings.
+- [ ] Prove above-fold access, zero-extra-click pair conversion, target
+  switching, JPEG background behavior, mobile, and keyboard flow.

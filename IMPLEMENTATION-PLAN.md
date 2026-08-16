@@ -3,7 +3,7 @@
 **Repository:** `tool-conversion`
 **Production domain:** `https://convert.alexjungean.com`
 **Status:** approved planning scaffold; implementation not started
-**Last updated:** 2026-08-14
+**Last updated:** 2026-08-16
 
 ## 1. Product decision
 
@@ -148,3 +148,24 @@ Additional release requirements:
 - WCAG 2.2 AA basics: keyboard workflow, visible focus, labels, contrast, and reduced motion.
 - Every public page includes the exact footer attribution from `docs/FOOTER-REQUIREMENT.md`.
 - No secrets, generated output, user files, or local environment values are committed.
+
+## 9. First-page interaction contract
+
+- `/` and every published `/convert/[pair]` route place the drop/picker
+  above supporting content.
+- A pair route has a fixed registry pair; adding valid files starts conversion
+  immediately. `/` detects the first valid source locally, preselects its
+  documented recommended target, and also starts immediately.
+- Homepage defaults are `JPEG → WebP`, `PNG → WebP`, and `WebP → PNG`.
+  The target selector is compact and always changeable; changing it
+  invalidates and regenerates outputs.
+- One batch uses one detected source type. Files with a different source type
+  remain visible with an actionable per-file mismatch error.
+- When JPEG is the target, the white (`#FFFFFF`) background control is
+  visible beside the target selector because it changes output semantics.
+- Quality and optional dimensions are in collapsed **Advanced settings**.
+  Their numeric defaults come from Phase 0 measurement, not assumptions.
+- Clipboard image files use the local validation path. Text/URL paste never
+  triggers a remote fetch.
+
+See `docs/UX-AND-INTERACTION.md` for the normative states and behavior.

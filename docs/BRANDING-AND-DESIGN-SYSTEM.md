@@ -47,3 +47,11 @@ the relevant control. Never use fear-based privacy copy.
 
 The exact, non-optional implementation is defined in
 [FOOTER-REQUIREMENT.md](FOOTER-REQUIREMENT.md).
+
+## Progressive disclosure and visual hierarchy
+
+File input, detected source, and target are the first visual group. Keep the
+compact target selector visible; it is not an advanced control. Show JPEG
+background next to it only when relevant. Quality and dimensions use an
+accessible **Advanced settings** disclosure, closed by default. Supporting
+SEO copy stays below the working converter.

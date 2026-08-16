@@ -136,3 +136,25 @@ preview/download. A browser encoder fallback to another format is an error.
   buffers are released on reset/cancellation.
 - Unsupported pair routes produce a 404 and are absent from the sitemap.
 - The primary workflow is usable by keyboard and on a narrow viewport.
+
+## First-page efficiency contract
+
+Pair-page quick path: **drop/pick matching images → automatic conversion →
+download**. Homepage quick path: **drop/pick same-source images → local
+detection → recommended target → automatic conversion**.
+
+The default homepage mapping is:
+
+| Detected source | Default target |
+|---|---|
+| JPEG | WebP |
+| PNG | WebP |
+| WebP | PNG |
+
+The compact target selector remains visible so the user can change it
+without opening settings. JPEG background is also visible whenever JPEG is
+the target. Quality and resize controls live in collapsed **Advanced
+settings** and use only benchmark-approved values.
+
+Remote URL imports are outside this browser-local MVP. Clipboard image files
+are acceptable only when they pass the same signature/decode gates.

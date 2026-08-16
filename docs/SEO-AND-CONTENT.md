@@ -36,3 +36,10 @@ Avoid duplicating portfolio case-study copy on the tool.
   telemetry, third-party script, remote codec, or upload client.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.
+
+## Tool-first content hierarchy
+
+`/` and every indexable pair route display the working drop/picker in the
+first viewport. Pair-specific explanations and FAQ follow the functional
+surface. A pair is indexable only when its registry row, browser capability,
+automatic quick path, metadata, tests, and sitemap entry all ship together.

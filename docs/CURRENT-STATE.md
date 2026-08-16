@@ -42,3 +42,10 @@ synthetic fixtures, browser capability results, measured resource ceilings,
 object-URL lifecycle tests, network interception, offline processing, and a clean
 local build are recorded and separately approved. No workflow, CI, deploy,
 remote resource, commit, or push is authorized by the current prompt.
+
+## Interaction contract status
+
+Detection-first homepage behavior, pair-route behavior, recommended targets,
+and progressive controls are documented in `docs/UX-AND-INTERACTION.md`.
+Numeric quality/concurrency/resource defaults remain gated on Phase 0
+measurements. No Phase 1 interface currently exists.

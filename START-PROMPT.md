@@ -109,4 +109,17 @@ At completion, summarize changed files, commands/results, compatibility and
 resource measurements, privacy/offline evidence, and every remaining gate. Do
 not create a Git commit unless I explicitly ask for one in that conversation.
 
+First-page efficiency contract to preserve in Phase 0 decisions:
+
+- Pair routes and `/` will put the drop/picker first and auto-convert valid
+  same-source files without a separate Convert click.
+- `/` will detect the first source locally and preselect `JPEG → WebP`,
+  `PNG → WebP`, or `WebP → PNG`; the visible target selector can change it.
+- JPEG background is a visible semantic control whenever JPEG is the target.
+  Quality/dimensions remain in collapsed Advanced settings.
+- Phase 0 must benchmark encoder defaults, responsiveness, and resource
+  ceilings. Do not guess numeric values or build the complete Phase 1 UI.
+- Treat `docs/UX-AND-INTERACTION.md` as normative and keep pair registry,
+  routes, defaults, sitemap, tests, and UI consistent.
+
 ---

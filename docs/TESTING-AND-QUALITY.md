@@ -104,3 +104,18 @@ Failure must disable the pair without a server or alternate-format fallback.
   and must consume the exact locally tested artifact without rebuilding.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
+
+## First-page efficiency acceptance suite
+
+- The drop/picker is usable above the fold at 360×800 and 1366×768.
+- On each pair route, adding valid files starts the fixed conversion with zero
+  extra clicks.
+- On `/`, local detection applies the documented recommended target and starts
+  conversion; the target remains keyboard-changeable.
+- A source mismatch stays in the list with an actionable error and never
+  expands the six-row registry.
+- JPEG background is visible before/while JPEG conversion and a change
+  invalidates/reprocesses output.
+- Advanced controls are closed initially and use benchmark-approved defaults.
+- Pasted URLs trigger no network fetch; clipboard files use normal validation.
+- Unsupported pair routes remain real 404 responses.
