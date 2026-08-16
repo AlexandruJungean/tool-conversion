@@ -1,31 +1,25 @@
 # Roadmap
 
-## Now — Phase 2 local MVP
+## Now — Phase 3 local artifact
 
-- [x] Phase 0 Next.js scaffold, typed registry, fixtures, lockfile, and production build
-- [x] Chromium and Firefox capability, privacy, offline, and measurement evidence
-- [x] Conservative pixel/edge/concurrency/timeout ceilings from that evidence
-- [x] Homepage converter with detection-first recommended targets
-- [x] All six registry pair routes, unique copy, `/terms`, and sitemap entries
-- [x] Accessibility, responsive, keyboard, and failure-path coverage on measured browsers
+- [x] Phase 0–2 local MVP: six pairs, `/terms`, Chromium/Firefox evidence
+- [x] Static `out/` artifact, security headers, HTTP-only smoke
+- [x] Documented Netlify `--no-build` upload and restore-API promotion
 - [ ] WebKit matrix
 - [ ] Photographic byte and memory ceilings
-- [ ] Netlify preview after exact-artifact promotion is verified
-
-## Phase 2 — hardening
-
-- [x] Publish the other five registry pair routes, metadata, and sitemap entries
-- [x] Complete accessibility, responsive, and failure-path coverage on Chromium/Firefox/mobile
-- [ ] Deploy a Netlify preview only after exact-artifact promotion is verified
-- [x] Update docs with evidence; do not mark unimplemented features complete
-
-Phase 2 local implementation was authorized. Netlify, CI, DNS, and production remain blocked.
+- [ ] Netlify draft of the tested `out/` directory
+- [ ] Production restore of that draft ID
+- [ ] `convert.alexjungean.com` DNS/TLS
 
 ## Phase 3 — production release
 
+- [x] Local production artifact and smoke path
 - [ ] Production services provisioned with approval
 - [ ] `convert.alexjungean.com` DNS and TLS verified
 - [ ] Search Console/sitemap configured for indexable routes
+
+Netlify, CI workflows, DNS, and production remain blocked until the user
+provides a Netlify site/token and authorizes the remote change.
 
 ## Outside the approved roadmap
 

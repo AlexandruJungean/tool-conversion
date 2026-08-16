@@ -29,7 +29,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: `npx next start --port ${port}`,
+    command: `PORT=${port} node --experimental-strip-types scripts/serve-artifact.ts`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

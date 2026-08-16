@@ -1,36 +1,26 @@
-# NON-RUNNABLE PLANNING SCAFFOLD.
-# This file intentionally contains comments only. Netlify must parse no active
-# build, publish, environment, functions, headers, redirects, or deploy settings.
-# Do not uncomment any template line until application source, package.json,
-# package-lock.json, stable scripts, synthetic fixtures, tests, and one clean
-# local production build exist and pass. Activation also requires protected
-# main, review/production approvals, and a verified current Netlify API or UI
-# mechanism that promotes the exact tested immutable artifact without rebuilding.
-#
-# Future template — review every value against the implemented Next.js/Netlify
-# adapter and current Netlify documentation before activation:
-#
-# [build]
-#   command = "npm ci --ignore-scripts && npm run build"
-#   publish = ".next"
-#
-# [build.environment]
-#   NODE_VERSION = "22"
-#
-# [functions]
-#   node_bundler = "esbuild"
-#
-# [[headers]]
-#   for = "/*"
-#   [headers.values]
-#     X-Content-Type-Options = "nosniff"
-#     Referrer-Policy = "strict-origin-when-cross-origin"
-#     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
-#     X-Frame-Options = "DENY"
-#
-# Future sensitive route-specific no-store/no-referrer/noindex headers must be
-# implemented and tested without applying no-store to indexable marketing pages.
-# Future tool-route headers must allow only bundled same-origin assets/codecs and
-# must prohibit analytics, telemetry, third-party scripts, remote codecs, uploads,
-# and processing requests. Verify the exact CSP against the implemented worker,
-# image, font, and blob requirements before activation.
+# Exact-artifact static export. There is no build command: preview and
+# production must upload the already-tested `out/` directory. Git-triggered
+# builds stay skipped (`ignore` exits 0). Do not add a command that rebuilds
+# source on Netlify.
+
+[build]
+  publish = "out"
+  ignore = "exit 0"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

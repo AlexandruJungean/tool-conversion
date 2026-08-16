@@ -1,26 +1,27 @@
 # Current state
 
 **Date:** 2026-08-16
-**Stage:** Phase 2 MVP implemented locally; Netlify preview and production remain unauthorized
-**Next action:** review the six published pair routes; Phase 3 / Netlify / DNS need separate approval
+**Stage:** Phase 3 local exact-artifact path is ready; Netlify site, DNS, CI, and production remain unprovisioned
+**Next action:** create a Netlify site (Git builds off), upload the tested `out/` as a draft, then authorize DNS
 
 | Item | Status |
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-conversion` |
 | Local WSL path | `~/projects/tool-conversion` |
 | `origin` | `git@github.com:AlexandruJungean/tool-conversion.git` |
-| Next.js app | Homepage converter plus all six registry pair routes, `/privacy`, `/terms` |
+| Next.js app | Static export of homepage, six pair routes, `/privacy`, `/terms` |
 | Typed conversion registry | exactly six directed pairs |
 | Published pair routes | all six registry rows |
 | Browser capability matrix | pass on Chromium 151, Firefox 153, mobile Chromium 151 |
 | Resource ceilings | pixel/edge/concurrency/timeout proposed from evidence |
 | Privacy/offline evidence | pass on the measured browsers |
-| Automated tests | Vitest 26; Playwright 72 passed on Chromium/Firefox/mobile |
+| Automated tests | Vitest 30; Playwright 75 passed on Chromium/Firefox/mobile |
+| HTTP smoke | pass against local `out/` (no script execution, no file upload) |
 | WebKit | not measured; OS libraries still missing |
-| Supabase / R2 / Netlify | not provisioned |
-| Production domain | planned `https://convert.alexjungean.com` |
+| Supabase / R2 / Netlify site | not provisioned |
+| Production domain | planned `https://convert.alexjungean.com`; DNS unchanged |
 
-No workflow, CI, deploy, remote resource, commit, or push was performed.
+No workflow, CI, Netlify link, deploy, DNS change, commit, or push was performed.
 
 ## Local toolchain
 
@@ -35,7 +36,7 @@ No workflow, CI, deploy, remote resource, commit, or push was performed.
 | Chromium (Playwright) | 151.0.7922.34 |
 | Firefox (Playwright) | 153.0 |
 
-Playwright Chromium/Firefox launch on this WSL host uses libraries extracted into `.playwright-sysroot` (`libnspr4`, `libnss3`, `libasound2t64`). WebKit still needs GTK/GStreamer packages and was not run. `sudo npx playwright install-deps` was not used.
+Playwright Chromium/Firefox launch on this WSL host uses libraries extracted into `.playwright-sysroot` (`libnspr4`, `libnss3`, `libasound2t64`). WebKit still needs GTK/GStreamer packages and was not run.
 
 ## Commands and results
 
@@ -43,55 +44,30 @@ Playwright Chromium/Firefox launch on this WSL host uses libraries extracted int
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | pass — 9 files, 26 tests |
-| `npm run build` | pass — `/`, `/privacy`, `/terms`, six `/convert/[pair]` routes, sitemap, robots |
-| `E2E_PORT=3010 CI=1 npm run test:e2e` | 72 passed on Chromium, Firefox, and mobile Chromium |
+| `npm test` | pass — 11 files, 30 tests |
+| `npm run build` | pass — static `out/` for `/`, `/privacy`, `/terms`, six pair routes, sitemap, robots |
+| `BASE_URL=http://127.0.0.1:3011 npm run smoke` | pass |
+| `E2E_PORT=3010 CI=1 npm run test:e2e` | 75 passed on Chromium, Firefox, and mobile Chromium |
 
-Axe passes on `/`, `/privacy`, `/terms`, `/convert/jpeg-to-webp`, and `/convert/png-to-jpeg`.
+`npm start` now serves the `out/` artifact. It does not run `next start`.
 
-## Capability matrix
+## Exact-artifact mechanism (documented, not rehearsed remotely)
 
-All six registry pairs decoded and encoded with matching output MIME/signature:
+From current Netlify docs (2026-08-16):
 
-| Browser | OS / UA | Result |
-|---|---|---|
-| Chromium 151 | Playwright headless, 1280×720 | all six pairs ok |
-| Firefox 153 | Playwright headless, 1280×720 | all six pairs ok |
-| Chromium 151 mobile | Pixel 5 viewport 393×727 | all six pairs ok |
-| WebKit | not launched | unresolved |
+- Preview: `netlify deploy --dir=out --no-build` (official `--no-build` flag)
+- Promote / rollback: `POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`
+- `netlify.toml` has no build command and `ignore = "exit 0"` so Git builds are skipped
+- Custom domain CNAME target is the site-specific `*.netlify.app` hostname shown after the domain is added; it was not guessed and DNS was not changed
 
-Orientation/metadata, PNG/WebP alpha, JPEG flatten onto `#FFFFFF` and `#00FF00`, animation/AVIF/SVG/truncated rejection, same-origin load, zero processing requests, and offline all-pairs also passed on those three projects.
-
-## Proposed ceilings
-
-Largest successful synthetic decode was 2048×2048 (4,194,304 pixels). Slowest measured encode was 521 ms (Firefox, 2048). Concurrency 4 succeeded on 512px JPEGs. Canvas source files were ≤ 88,730 bytes; that is not a photographic byte ceiling. Peak JS heap was not a usable signal (Chromium reported a flat 10 MB).
-
-| Limit | Proposed value | Basis |
-|---|---:|---|
-| maxLongestEdge | 2048 | max successful edge |
-| maxDecodedPixels | 4,194,304 | 2048×2048 success |
-| maxBatchPixels | 4,194,304 | one measured full-size image |
-| maxConcurrency | 2 | 4 succeeded; conservative half |
-| processingTimeoutMs | 8,000 | ~15× max 521 ms |
-| maxFileBytes | unbounded | byte exhaustion not measured |
-| maxBatchBytes | unbounded | same |
-| maxPeakMemoryBytes | unbounded | heap samples unusable |
-
-Encoder default quality **0.8** for JPEG and WebP: 0.7–0.85 had similar times; Firefox JPEG size jumped at 0.92.
-
-## Phase 2 slice
-
-- `/` remains the tool: detect first valid source, recommend the documented target, convert immediately
-- All six registry pair routes are published, each with unique supporting copy, metadata, and a sitemap entry
-- `/terms` states acceptable use and warranty limits without encryption or unlimited-size claims
-- Identity and non-registry slugs (`/convert/jpeg-to-jpeg`, `/convert/jpeg-to-avif`) are real 404s and stay out of the sitemap
-- JPEG background stays visible on JPEG-target routes and a change reprocesses output
-- Pair routes focus Add images and keep it above the fold at 360×800 and 1366×768
-- Worker boot waits for a ready handshake so conversion does not fetch after load
+CSP is same-origin plus `blob:`/`data:` for previews and workers. `script-src` and `style-src` include `'unsafe-inline'` because the exported homepage HTML contains two inline scripts. No analytics hosts are allowed. Indexable HTML is not `no-store`.
 
 ## Unresolved gates
 
-1. WebKit capability and privacy proofs
-2. Photographic per-file byte and peak-memory ceilings
-3. Netlify preview and exact-artifact promotion (not authorized)
-4. Node 24 local vs future CI-CD Node 22 documentation mismatch
+1. Netlify account/site, draft upload, and restore rehearsal
+2. `convert.alexjungean.com` DNS/TLS after a smoked draft
+3. Search Console for the production host
+4. WebKit capability and privacy proofs
+5. Photographic per-file byte and peak-memory ceilings
+6. Node 24 local vs Netlify `NODE_VERSION=22` (static artifact; no server runtime)
+7. GitHub workflows still blocked until protected `main` and a remote restore rehearsal exist

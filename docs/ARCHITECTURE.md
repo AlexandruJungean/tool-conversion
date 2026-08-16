@@ -25,7 +25,7 @@ Pairs: JPEG -> PNG, JPEG -> WebP, PNG -> JPEG, PNG -> WebP,
 | Platform | Responsibility |
 |---|---|
 | Browser | Validation, decode, orientation, transform/encode, alpha handling, preview, ZIP, and cleanup |
-| Next.js / Netlify | Future UI/SEO documents and bundled same-origin static application/codec assets only |
+| Next.js / Netlify | Static `out/` artifact (UI, SEO documents, fonts, workers). Netlify must upload that artifact without rebuilding. |
 | Supabase / object storage / remote codecs | Prohibited from the anonymous MVP and tool routes |
 
 ## Repository target

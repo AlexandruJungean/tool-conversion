@@ -1,0 +1,24 @@
+/** Headers that travel with the static artifact (`public/_headers`). */
+export const SECURITY_HEADER_VALUES = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    "worker-src 'self' blob:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; "),
+} as const;
+
+export const HTML_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
