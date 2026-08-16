@@ -72,7 +72,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
             <select
               className="rounded-md border border-white/10 bg-background-deep px-3 py-2 text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               value={converter.target ?? lockedPair?.target ?? ""}
-              disabled={mode === "pair" || !converter.source || converter.pairDisabled}
+              disabled={mode === "pair" || !converter.source}
               aria-label="Conversion target"
               onChange={(event) => converter.setTarget(event.target.value as ImageFormat)}
             >
@@ -80,7 +80,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
                 <option value={lockedPair.target}>{lockedPair.label}</option>
               ) : converter.availableTargets.length > 0 ? (
                 converter.availableTargets.map((target) => (
-                  <option key={target} value={target}>
+                  <option key={target} value={target} disabled={converter.isTargetDisabled(target)}>
                     {converter.formatLabel(target)}
                   </option>
                 ))
@@ -174,7 +174,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
             type="file"
             multiple
             accept={converter.accept}
-            disabled={converter.pairDisabled}
+            disabled={mode === "pair" && converter.pairDisabled}
             onChange={(event) => {
               void converter.addFiles(Array.from(event.target.files ?? []));
               event.target.value = "";

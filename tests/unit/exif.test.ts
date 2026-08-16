@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { jpegHasMetadata, readJpegOrientation } from "@/lib/exif";
+import {
+  jpegHasMetadata,
+  needsManualOrientation,
+  orientedSize,
+  readJpegOrientation,
+  readJpegSofSize,
+} from "@/lib/exif";
 import { jpegWithOrientation, stillJpeg } from "../fixtures/images";
 
 describe("JPEG EXIF orientation", () => {
@@ -14,5 +20,23 @@ describe("JPEG EXIF orientation", () => {
       expect(readJpegOrientation(bytes)).toBe(orientation);
       expect(jpegHasMetadata(bytes)).toBe(true);
     }
+  });
+
+  it("swaps dimensions for orientations 5 through 8", () => {
+    expect(orientedSize(16, 8, 1)).toEqual({ width: 16, height: 8 });
+    expect(orientedSize(16, 8, 3)).toEqual({ width: 16, height: 8 });
+    expect(orientedSize(16, 8, 6)).toEqual({ width: 8, height: 16 });
+    expect(orientedSize(16, 8, 8)).toEqual({ width: 8, height: 16 });
+  });
+
+  it("reads SOF size from an oriented JPEG and detects a second apply", () => {
+    const bytes = jpegWithOrientation(6, 16, 8);
+    expect(readJpegSofSize(bytes)).toEqual({ width: 16, height: 8 });
+    expect(
+      needsManualOrientation({ width: 16, height: 8 }, 6, { width: 16, height: 8 }, false),
+    ).toBe(true);
+    expect(
+      needsManualOrientation({ width: 8, height: 16 }, 6, { width: 16, height: 8 }, false),
+    ).toBe(false);
   });
 });

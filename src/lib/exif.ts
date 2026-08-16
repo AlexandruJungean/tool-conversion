@@ -156,6 +156,108 @@ export function webpHasMetadata(bytes: Uint8Array): boolean {
   return false;
 }
 
+const JPEG_SOF_MARKERS = new Set([
+  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+]);
+
+export function readJpegSofSize(bytes: Uint8Array): { width: number; height: number } | null {
+  for (const segment of iterateJpegSegments(bytes)) {
+    if (!JPEG_SOF_MARKERS.has(segment.marker) || segment.data.length < 5) {
+      continue;
+    }
+    const height = ((segment.data[1] ?? 0) << 8) | (segment.data[2] ?? 0);
+    const width = ((segment.data[3] ?? 0) << 8) | (segment.data[4] ?? 0);
+    if (width > 0 && height > 0) {
+      return { width, height };
+    }
+  }
+  return null;
+}
+
+export function needsManualOrientation(
+  bitmap: { width: number; height: number },
+  orientation: number,
+  sof: { width: number; height: number } | null,
+  browserOriented: boolean,
+): boolean {
+  if (orientation <= 1 || orientation > 8) {
+    return false;
+  }
+  if (sof && orientation >= 5) {
+    const swapped = bitmap.width === sof.height && bitmap.height === sof.width;
+    const raw = bitmap.width === sof.width && bitmap.height === sof.height;
+    if (swapped && sof.width !== sof.height) {
+      return false;
+    }
+    if (raw) {
+      return true;
+    }
+  }
+  return !browserOriented;
+}
+
+export function orientedSize(
+  width: number,
+  height: number,
+  orientation: number,
+): { width: number; height: number } {
+  if (orientation >= 5 && orientation <= 8) {
+    return { width: height, height: width };
+  }
+  return { width, height };
+}
+
+type DrawContext = {
+  translate(x: number, y: number): void;
+  rotate(angle: number): void;
+  scale(x: number, y: number): void;
+  drawImage(image: CanvasImageSource, dx: number, dy: number): void;
+};
+
+/** Draw `image` onto a canvas already sized with `orientedSize`. */
+export function drawOrientedImage(
+  context: DrawContext,
+  image: CanvasImageSource & { width: number; height: number },
+  orientation: number,
+): void {
+  const width = image.width;
+  const height = image.height;
+  switch (orientation) {
+    case 2:
+      context.translate(width, 0);
+      context.scale(-1, 1);
+      break;
+    case 3:
+      context.translate(width, height);
+      context.rotate(Math.PI);
+      break;
+    case 4:
+      context.translate(0, height);
+      context.scale(1, -1);
+      break;
+    case 5:
+      context.rotate(0.5 * Math.PI);
+      context.scale(1, -1);
+      break;
+    case 6:
+      context.rotate(0.5 * Math.PI);
+      context.translate(0, -height);
+      break;
+    case 7:
+      context.rotate(0.5 * Math.PI);
+      context.translate(width, -height);
+      context.scale(-1, 1);
+      break;
+    case 8:
+      context.rotate(-0.5 * Math.PI);
+      context.translate(-width, 0);
+      break;
+    default:
+      break;
+  }
+  context.drawImage(image, 0, 0);
+}
+
 export function outputHasSourceMetadata(bytes: Uint8Array, format: "jpeg" | "png" | "webp"): boolean {
   if (format === "jpeg") {
     return jpegHasMetadata(bytes);

@@ -1,10 +1,17 @@
 import { toArrayBuffer } from "@/lib/bytes";
 import { PROPOSED_CEILINGS } from "@/lib/ceilings";
 import { ENCODER_DEFAULTS } from "@/lib/defaults";
-import { readJpegOrientation } from "@/lib/exif";
+import {
+  drawOrientedImage,
+  needsManualOrientation,
+  orientedSize,
+  readJpegOrientation,
+  readJpegSofSize,
+} from "@/lib/exif";
 import { DEFAULT_JPEG_BACKGROUND, FORMATS, getPair } from "@/lib/registry";
 import {
   fail,
+  gateBatchTotals,
   gateDecodedSize,
   inspectBytes,
   inspectPair,
@@ -25,6 +32,7 @@ export type ConvertRequest = {
   filename?: string;
   options?: ConvertOptions;
   ceilings?: ResourceCeilings;
+  batchSoFar?: { bytes: number; pixels: number };
 };
 
 type AnyCanvas = OffscreenCanvas | HTMLCanvasElement;
@@ -91,12 +99,23 @@ function scaledSize(
   return { width: nextWidth, height: nextHeight };
 }
 
-async function decodeBitmap(bytes: Uint8Array, mime: string): Promise<ImageBitmap> {
+type DecodedBitmap = {
+  bitmap: ImageBitmap;
+  browserOriented: boolean;
+};
+
+async function decodeBitmap(bytes: Uint8Array, mime: string): Promise<DecodedBitmap> {
   const blob = new Blob([toArrayBuffer(bytes)], { type: mime });
   try {
-    return await createImageBitmap(blob, { imageOrientation: "from-image" });
+    const bitmap = await createImageBitmap(blob, { imageOrientation: "none" });
+    return { bitmap, browserOriented: false };
   } catch {
-    return createImageBitmap(blob);
+    try {
+      const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+      return { bitmap, browserOriented: true };
+    } catch {
+      return { bitmap: await createImageBitmap(blob), browserOriented: false };
+    }
   }
 }
 
@@ -126,9 +145,9 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     };
   }
 
-  let bitmap: ImageBitmap;
+  let decoded: DecodedBitmap;
   try {
-    bitmap = await decodeBitmap(request.bytes, inspected.mime);
+    decoded = await decodeBitmap(request.bytes, inspected.mime);
   } catch {
     return {
       ok: false,
@@ -136,12 +155,36 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     };
   }
 
-  const sourceWidth = bitmap.width;
-  const sourceHeight = bitmap.height;
+  const bitmap = decoded.bitmap;
+  const orientation = pair.source === "jpeg" ? readJpegOrientation(request.bytes) : 1;
+  const sof = pair.source === "jpeg" ? readJpegSofSize(request.bytes) : null;
+  const applyOrientation = needsManualOrientation(
+    bitmap,
+    orientation,
+    sof,
+    decoded.browserOriented,
+  );
+  const visual = applyOrientation
+    ? orientedSize(bitmap.width, bitmap.height, orientation)
+    : { width: bitmap.width, height: bitmap.height };
+  const sourceWidth = visual.width;
+  const sourceHeight = visual.height;
   const sizeError = gateDecodedSize(sourceWidth, sourceHeight, ceilings);
   if (sizeError) {
     bitmap.close();
     return { ok: false, error: sizeError };
+  }
+
+  const batchError = gateBatchTotals(
+    {
+      bytes: (request.batchSoFar?.bytes ?? 0) + request.bytes.byteLength,
+      pixels: (request.batchSoFar?.pixels ?? 0) + sourceWidth * sourceHeight,
+    },
+    ceilings,
+  );
+  if (batchError) {
+    bitmap.close();
+    return { ok: false, error: batchError };
   }
 
   const outputSize = scaledSize(
@@ -182,7 +225,33 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     context.clearRect(0, 0, outputSize.width, outputSize.height);
   }
 
-  context.drawImage(bitmap, 0, 0, outputSize.width, outputSize.height);
+  if (applyOrientation) {
+    let oriented: AnyCanvas;
+    try {
+      oriented = createCanvas(sourceWidth, sourceHeight);
+    } catch {
+      bitmap.close();
+      return {
+        ok: false,
+        error: fail("capability-failed", "This browser cannot allocate a canvas for conversion."),
+      };
+    }
+    const orientedContext = oriented.getContext("2d", { alpha: true }) as
+      | OffscreenCanvasRenderingContext2D
+      | CanvasRenderingContext2D
+      | null;
+    if (!orientedContext) {
+      bitmap.close();
+      return {
+        ok: false,
+        error: fail("capability-failed", "This browser cannot create a 2D canvas context."),
+      };
+    }
+    drawOrientedImage(orientedContext, bitmap, orientation);
+    context.drawImage(oriented, 0, 0, outputSize.width, outputSize.height);
+  } else {
+    context.drawImage(bitmap, 0, 0, outputSize.width, outputSize.height);
+  }
   bitmap.close();
 
   const targetSpec = FORMATS[pair.target];
@@ -242,7 +311,7 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     height: outputSize.height,
     sourceWidth,
     sourceHeight,
-    orientation: pair.source === "jpeg" ? readJpegOrientation(request.bytes) : 1,
+    orientation,
   };
 }
 

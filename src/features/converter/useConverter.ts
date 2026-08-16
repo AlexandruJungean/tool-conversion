@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { probePair } from "@/lib/capability";
+import { probeAllPairs } from "@/lib/capability";
 import { toArrayBuffer } from "@/lib/bytes";
 import { PROPOSED_CEILINGS } from "@/lib/ceilings";
 import { convertImage } from "@/lib/convert";
 import { ENCODER_DEFAULTS } from "@/lib/defaults";
+import { LimitPool } from "@/lib/limit-pool";
 import { ObjectUrlRegistry } from "@/lib/object-urls";
 import {
   DEFAULT_JPEG_BACKGROUND,
@@ -16,7 +17,7 @@ import {
   type ConversionPair,
 } from "@/lib/registry";
 import { acceptAttribute, outputFilename, zipFilename } from "@/lib/names";
-import { inspectBytes, sourceMismatchError } from "@/lib/validation";
+import { fail, gateBatchTotals, inspectBytes, sourceMismatchError } from "@/lib/validation";
 import { ConversionWorkerClient } from "@/lib/worker-client";
 import { createZip } from "@/lib/zip";
 import type {
@@ -41,6 +42,7 @@ export type QueueItem = {
   previewUrl?: string;
   downloadUrl?: string;
   downloadName?: string;
+  reservedBytes?: boolean;
 };
 
 export type ConverterMode = "home" | "pair";
@@ -55,6 +57,7 @@ type ConverterState = {
   maxHeight: string;
   pairDisabled: boolean;
   pairDisableReason?: string;
+  failedPairs: Partial<Record<PairId, string>>;
 };
 
 const INITIAL: ConverterState = {
@@ -66,6 +69,7 @@ const INITIAL: ConverterState = {
   maxWidth: "",
   maxHeight: "",
   pairDisabled: false,
+  failedPairs: {},
 };
 
 function nextId(): string {
@@ -80,10 +84,50 @@ function parseDimension(value: string): number | undefined {
   return Math.round(parsed);
 }
 
+function itemPixels(item: QueueItem): number {
+  if (!item.result) {
+    return 0;
+  }
+  return item.result.sourceWidth * item.result.sourceHeight;
+}
+
+function homepageTarget(
+  source: ImageFormat,
+  failed: Partial<Record<PairId, string>>,
+): ImageFormat {
+  const recommended = recommendedPair(source);
+  if (!failed[recommended.id]) {
+    return recommended.target;
+  }
+  for (const target of targetsFor(source)) {
+    const found = findPair(source, target);
+    if (found && !failed[found.id]) {
+      return target;
+    }
+  }
+  return recommended.target;
+}
+
+function createSerialLock(): <T>(fn: () => T) => Promise<T> {
+  let tail = Promise.resolve();
+  return function withLock<T>(fn: () => T): Promise<T> {
+    const run = tail.then(fn, fn);
+    tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  };
+}
+
 export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
   const urls = useMemo(() => new ObjectUrlRegistry(), []);
   const worker = useMemo(() => new ConversionWorkerClient(), []);
+  const pool = useMemo(() => new LimitPool(PROPOSED_CEILINGS.maxConcurrency), []);
   const generation = useRef(0);
+  const batchBytes = useRef(0);
+  const batchPixels = useRef(0);
+  const withPixelLock = useMemo(() => createSerialLock(), []);
   const [state, setState] = useState<ConverterState>(() => ({
     ...INITIAL,
     target: lockedPair?.target ?? null,
@@ -126,66 +170,101 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
 
   const convertOne = useCallback(
     async (item: QueueItem, activePair: ConversionPair, activeOptions: ConvertOptions, gen: number) => {
-      setState((current) => ({
-        ...current,
-        items: current.items.map((entry) =>
-          entry.id === item.id ? { ...entry, status: "converting", error: undefined } : entry,
-        ),
-      }));
+      await pool.run(async () => {
+        if (generation.current !== gen) {
+          return;
+        }
 
-      let result = await worker.convert({
-        pairId: activePair.id,
-        bytes: item.bytes,
-        mime: item.mime,
-        filename: item.filename,
-        options: activeOptions,
-        ceilings: PROPOSED_CEILINGS,
-        timeoutMs: PROPOSED_CEILINGS.processingTimeoutMs,
-      });
-      if (!result.ok && result.error.code === "capability-failed") {
-        result = await convertImage({
+        setState((current) => ({
+          ...current,
+          items: current.items.map((entry) =>
+            entry.id === item.id ? { ...entry, status: "converting", error: undefined } : entry,
+          ),
+        }));
+
+        const request = {
           pairId: activePair.id,
           bytes: item.bytes,
           mime: item.mime,
           filename: item.filename,
           options: activeOptions,
           ceilings: PROPOSED_CEILINGS,
+          batchSoFar: {
+            bytes: Math.max(0, batchBytes.current - item.bytes.byteLength),
+            pixels: batchPixels.current,
+          },
+        };
+
+        let result = await worker.convert({
+          ...request,
+          timeoutMs: PROPOSED_CEILINGS.processingTimeoutMs,
         });
-      }
+        if (generation.current !== gen) {
+          return;
+        }
+        if (!result.ok && result.error.code === "capability-failed") {
+          result = await convertImage(request);
+        }
+        if (generation.current !== gen) {
+          return;
+        }
 
-      if (generation.current !== gen) {
-        return;
-      }
+        if (result.ok) {
+          const pixels = result.sourceWidth * result.sourceHeight;
+          const pixelError = await withPixelLock(() => {
+            const error = gateBatchTotals(
+              { bytes: 0, pixels: batchPixels.current + pixels },
+              {
+                maxBatchBytes: Number.POSITIVE_INFINITY,
+                maxBatchPixels: PROPOSED_CEILINGS.maxBatchPixels,
+              },
+            );
+            if (error) {
+              return error;
+            }
+            batchPixels.current += pixels;
+            return undefined;
+          });
+          if (pixelError) {
+            result = { ok: false, error: pixelError };
+          }
+        }
 
-      setState((current) => ({
-        ...current,
-        items: current.items.map((entry) => {
-          if (entry.id !== item.id) {
-            return entry;
-          }
-          disposeItemUrls(entry);
-          if (!result.ok) {
-            return { ...entry, status: "error", error: result.error, result: undefined };
-          }
-          const previewUrl = urls.create(result.blob);
-          return {
-            ...entry,
-            status: "done",
-            error: undefined,
-            result,
-            previewUrl,
-            downloadUrl: previewUrl,
-            downloadName: outputFilename(entry.filename, result.extension),
-          };
-        }),
-      }));
+        if (generation.current !== gen) {
+          return;
+        }
+
+        setState((current) => ({
+          ...current,
+          items: current.items.map((entry) => {
+            if (entry.id !== item.id) {
+              return entry;
+            }
+            disposeItemUrls(entry);
+            if (!result.ok) {
+              return { ...entry, status: "error", error: result.error, result: undefined };
+            }
+            const previewUrl = urls.create(result.blob);
+            return {
+              ...entry,
+              status: "done",
+              error: undefined,
+              result,
+              previewUrl,
+              downloadUrl: previewUrl,
+              downloadName: outputFilename(entry.filename, result.extension),
+            };
+          }),
+        }));
+      });
     },
-    [disposeItemUrls, urls, worker],
+    [disposeItemUrls, pool, urls, withPixelLock, worker],
   );
 
   const reconvertMatching = useCallback(
     (activePair: ConversionPair, activeOptions: ConvertOptions) => {
       const gen = ++generation.current;
+      batchPixels.current = 0;
       setState((current) => {
         const nextItems = current.items.map((item) => {
           if (item.error?.code === "source-mismatch" || !item.sourceFormat) {
@@ -220,7 +299,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
 
   const addFiles = useCallback(
     async (files: File[]) => {
-      if (state.pairDisabled) {
+      if (lockedPair && state.failedPairs[lockedPair.id]) {
         return;
       }
       const gen = generation.current;
@@ -233,7 +312,11 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
         if (generation.current !== gen) {
           return;
         }
-        const inspected = inspectBytes(bytes, { mime: file.type, filename: file.name });
+        const inspected = inspectBytes(
+          bytes,
+          { mime: file.type, filename: file.name },
+          PROPOSED_CEILINGS,
+        );
         if (!inspected.ok) {
           additions.push({
             id: nextId(),
@@ -248,7 +331,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
 
         if (!nextSource) {
           nextSource = inspected.format;
-          nextTarget = lockedPair?.target ?? recommendedPair(inspected.format).target;
+          nextTarget = lockedPair?.target ?? homepageTarget(inspected.format, state.failedPairs);
         }
 
         if (inspected.format !== nextSource) {
@@ -264,6 +347,24 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
           continue;
         }
 
+        const batchError = gateBatchTotals(
+          { bytes: batchBytes.current + bytes.byteLength, pixels: batchPixels.current },
+          PROPOSED_CEILINGS,
+        );
+        if (batchError) {
+          additions.push({
+            id: nextId(),
+            filename: file.name || "untitled",
+            mime: file.type || inspected.mime,
+            bytes,
+            sourceFormat: inspected.format,
+            status: "error",
+            error: batchError,
+          });
+          continue;
+        }
+
+        batchBytes.current += bytes.byteLength;
         additions.push({
           id: nextId(),
           filename: file.name || "untitled",
@@ -271,6 +372,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
           bytes,
           sourceFormat: inspected.format,
           status: "pending",
+          reservedBytes: true,
         });
       }
 
@@ -278,24 +380,39 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
         lockedPair ?? (nextSource && nextTarget ? findPair(nextSource, nextTarget) : undefined);
       const quality =
         activePair?.target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality;
+      const pairFailed = activePair ? Boolean(state.failedPairs[activePair.id]) : false;
+
+      const capabilityError = pairFailed
+        ? fail(
+            "capability-failed",
+            (activePair && state.failedPairs[activePair.id]) ||
+              "This conversion is unavailable in this browser.",
+          )
+        : undefined;
 
       setState((current) => ({
         ...current,
         source: nextSource,
         target: nextTarget,
         quality: current.items.length === 0 && nextTarget ? quality : current.quality,
-        items: [...current.items, ...additions],
+        pairDisabled: pairFailed,
+        pairDisableReason: activePair ? state.failedPairs[activePair.id] : current.pairDisableReason,
+        items: [
+          ...current.items,
+          ...additions.map((item) =>
+            capabilityError && item.status === "pending"
+              ? { ...item, status: "error" as const, error: capabilityError }
+              : item,
+          ),
+        ],
       }));
 
-      if (!activePair) {
+      if (!activePair || pairFailed) {
         return;
       }
       const activeOptions = {
         ...options,
-        quality:
-          state.items.length === 0 && nextTarget
-            ? quality
-            : options.quality,
+        quality: state.items.length === 0 && nextTarget ? quality : options.quality,
       };
       for (const item of additions) {
         if (item.status === "pending") {
@@ -303,7 +420,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
         }
       }
     },
-    [convertOne, lockedPair, options, state.items.length, state.pairDisabled, state.source, state.target],
+    [convertOne, lockedPair, options, state.failedPairs, state.items.length, state.source, state.target],
   );
 
   const setTarget = useCallback(
@@ -317,10 +434,20 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
       }
       const quality = target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality;
       const nextOptions = { ...options, quality };
-      setState((current) => ({ ...current, target, quality }));
+      const failed = state.failedPairs[nextPair.id];
+      setState((current) => ({
+        ...current,
+        target,
+        quality,
+        pairDisabled: Boolean(failed),
+        pairDisableReason: failed,
+      }));
+      if (failed) {
+        return;
+      }
       reconvertMatching(nextPair, nextOptions);
     },
-    [lockedPair, options, reconvertMatching, state.source],
+    [lockedPair, options, reconvertMatching, state.failedPairs, state.source],
   );
 
   const setJpegBackground = useCallback(
@@ -385,6 +512,10 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
         const item = current.items.find((entry) => entry.id === id);
         if (item) {
           disposeItemUrls(item);
+          if (item.reservedBytes) {
+            batchBytes.current = Math.max(0, batchBytes.current - item.bytes.byteLength);
+          }
+          batchPixels.current = Math.max(0, batchPixels.current - itemPixels(item));
         }
         return { ...current, items: current.items.filter((entry) => entry.id !== id) };
       });
@@ -408,18 +539,23 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
 
   const reset = useCallback(() => {
     generation.current += 1;
+    batchBytes.current = 0;
+    batchPixels.current = 0;
     for (const item of state.items) {
       disposeItemUrls(item);
     }
     urls.revokeAll();
     worker.terminate();
-    setState({
+    setState((current) => ({
       ...INITIAL,
+      failedPairs: current.failedPairs,
       source: lockedPair?.source ?? null,
       target: lockedPair?.target ?? null,
       quality:
         lockedPair?.target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality,
-    });
+      pairDisabled: lockedPair ? Boolean(current.failedPairs[lockedPair.id]) : false,
+      pairDisableReason: lockedPair ? current.failedPairs[lockedPair.id] : undefined,
+    }));
   }, [disposeItemUrls, lockedPair, state.items, urls, worker]);
 
   const downloadZip = useCallback(() => {
@@ -447,19 +583,29 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
 
   useEffect(() => {
     try {
-      worker.start();
+      void worker.start();
     } catch {
-      // convertOne falls back to the main-thread pipeline.
+      // convertOne falls back to the main-thread pipeline when the worker is down.
     }
-    const pairId: PairId = lockedPair?.id ?? "jpeg-to-webp";
-    void probePair(pairId).then((result) => {
-      if (!result.ok) {
-        setState((current) => ({
-          ...current,
-          pairDisabled: true,
-          pairDisableReason: result.error?.message ?? "This conversion is unavailable in this browser.",
-        }));
+    void probeAllPairs().then((results) => {
+      const failed: Partial<Record<PairId, string>> = {};
+      for (const result of results) {
+        if (!result.ok) {
+          failed[result.pairId] =
+            result.error?.message ?? "This conversion is unavailable in this browser.";
+        }
       }
+      setState((current) => {
+        const activeId = lockedPair?.id ?? (current.source && current.target
+          ? findPair(current.source, current.target)?.id
+          : undefined);
+        return {
+          ...current,
+          failedPairs: failed,
+          pairDisabled: activeId ? Boolean(failed[activeId]) : false,
+          pairDisableReason: activeId ? failed[activeId] : undefined,
+        };
+      });
     });
     return () => {
       generation.current += 1;
@@ -479,6 +625,13 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     options,
     accept: acceptAttribute(),
     availableTargets: state.source ? targetsFor(state.source) : [],
+    isTargetDisabled: (target: ImageFormat) => {
+      if (!state.source) {
+        return false;
+      }
+      const found = findPair(state.source, target);
+      return Boolean(found && state.failedPairs[found.id]);
+    },
     doneCount,
     errorCount,
     busy,

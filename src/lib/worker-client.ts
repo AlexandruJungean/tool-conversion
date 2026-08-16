@@ -113,10 +113,14 @@ export class ConversionWorkerClient {
       };
       this.worker.onerror = () => {
         this.resolveStarted?.(false);
-        this.rejectAll("The conversion worker failed.");
+        this.rejectAll("The conversion worker failed.", "capability-failed");
       };
     });
     return this.started;
+  }
+
+  isRunning(): boolean {
+    return this.worker !== null;
   }
 
   async convert(input: {
@@ -127,9 +131,10 @@ export class ConversionWorkerClient {
     options?: ConvertOptions;
     ceilings?: ResourceCeilings;
     timeoutMs?: number;
+    batchSoFar?: { bytes: number; pixels: number };
   }): Promise<ConvertResult> {
-    this.start();
-    if (!this.worker) {
+    const started = await this.start();
+    if (!started || !this.worker) {
       return { ok: false, error: fail("capability-failed", "The conversion worker is unavailable.") };
     }
 
@@ -159,25 +164,26 @@ export class ConversionWorkerClient {
         filename: input.filename,
         options: input.options,
         ceilings: input.ceilings,
+        batchSoFar: input.batchSoFar,
       };
       this.worker?.postMessage(message, [copy]);
     });
   }
 
   terminate(): void {
-    this.rejectAll("The conversion worker was terminated.");
+    this.rejectAll("The conversion worker was terminated.", "cancelled");
     this.worker?.terminate();
     this.worker = null;
     this.started = null;
     this.resolveStarted = null;
   }
 
-  private rejectAll(message: string): void {
+  private rejectAll(message: string, code: "cancelled" | "capability-failed"): void {
     for (const [id, waiter] of this.pending) {
       if (waiter.timer !== undefined) {
         self.clearTimeout(waiter.timer);
       }
-      waiter.resolve({ ok: false, error: fail("capability-failed", message) });
+      waiter.resolve({ ok: false, error: fail(code, message) });
       this.pending.delete(id);
     }
   }

@@ -9,6 +9,7 @@ export type WorkerConvertRequest = {
   filename?: string;
   options?: ConvertOptions;
   ceilings?: ResourceCeilings;
+  batchSoFar?: { bytes: number; pixels: number };
 };
 
 export type WorkerOk = {

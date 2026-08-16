@@ -105,6 +105,16 @@ describe("input inspection", () => {
     });
   });
 
+  it("accepts a JPEG that has EOI followed by padding", () => {
+    const jpeg = stillJpeg();
+    const padded = new Uint8Array(jpeg.length + 6);
+    padded.set(jpeg);
+    expect(inspectBytes(padded, { mime: "image/jpeg", filename: "a.jpg" })).toMatchObject({
+      ok: true,
+      format: "jpeg",
+    });
+  });
+
   it("rejects identity and unregistered pairs", () => {
     expect(inspectPair("jpeg", "jpeg")).toMatchObject({ code: "identity-pair" });
     expect(inspectPair("jpeg", "png")).toBeNull();

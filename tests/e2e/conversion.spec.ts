@@ -28,7 +28,7 @@ test.describe("browser conversion contract", () => {
   });
 
   test("applies JPEG orientation and strips metadata", async ({ page }) => {
-    const source = jpegWithOrientation(6, 16, 16);
+    const source = jpegWithOrientation(6, 16, 8);
     expect(outputHasSourceMetadata(source, "jpeg")).toBe(true);
 
     const result = await convertInPage(page, {
@@ -38,13 +38,13 @@ test.describe("browser conversion contract", () => {
       filename: "oriented.jpg",
     });
     expect(result.ok, result.message).toBe(true);
-    expect(result.width).toBe(16);
+    expect(result.width).toBe(8);
     expect(result.height).toBe(16);
 
     const output = fromBase64(result.bytesBase64);
     expect(outputHasSourceMetadata(output, "png")).toBe(false);
 
-    const topRight = await readPixelInPage(page, output, "image/png", 15, 0);
+    const topRight = await readPixelInPage(page, output, "image/png", 7, 0);
     near(topRight.r, 255, 45);
     near(topRight.g, 0, 45);
     near(topRight.b, 0, 45);

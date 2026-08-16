@@ -18,6 +18,7 @@ self.onmessage = async (event: MessageEvent<WorkerConvertRequest>) => {
     filename: message.filename,
     options: message.options,
     ceilings: message.ceilings,
+    batchSoFar: message.batchSoFar,
   });
 
   if (!result.ok) {
