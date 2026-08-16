@@ -15,7 +15,7 @@
 | Browser capability matrix | pass on Chromium 151, Firefox 153, mobile Chromium 151 |
 | Resource ceilings | pixel/edge/concurrency/timeout proposed from evidence |
 | Privacy/offline evidence | pass on the measured browsers |
-| Automated tests | Vitest 25; Playwright 39/42 then a11y contrast fix pending re-run |
+| Automated tests | Vitest 25; Playwright Chromium/Firefox/mobile capability, privacy, offline, Phase 1, and a11y pass |
 | WebKit | not measured; OS libraries still missing |
 | Supabase / R2 / Netlify | not provisioned |
 | Production domain | planned `https://convert.alexjungean.com` |
@@ -47,7 +47,7 @@ Playwright Chromium/Firefox launch on this WSL host uses libraries extracted int
 | `npm run build` | pass — `/`, `/privacy`, `/convert/jpeg-to-webp`, sitemap, robots |
 | `CI=1 npm run test:e2e` | 39 passed, 3 failed (brand-link contrast 4.36 < 4.5) |
 
-The three failures were `text-brand` (`#678b9e`) on `#222222` at 14px. Small brand text/links now use `--color-brand-light` (`#8aacbb`). Re-run a11y after rebuild.
+Axe on `/` now passes after small brand text uses `#8aacbb` and the privacy link is underlined.
 
 ## Capability matrix
 
@@ -95,5 +95,4 @@ Encoder default quality **0.8** for JPEG and WebP: 0.7–0.85 had similar times;
 2. Photographic per-file byte and peak-memory ceilings
 3. Remaining five pair SEO routes (Phase 2)
 4. `/terms`
-5. Contrast re-check after the brand-light text change
-6. Node 24 local vs future CI-CD Node 22 documentation mismatch
+5. Node 24 local vs future CI-CD Node 22 documentation mismatch

@@ -48,7 +48,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
         <p className="max-w-2xl text-sm text-text-secondary">
           Files stay in this browser. Nothing is uploaded. Choose still JPEG, PNG, or WebP
           images to convert locally.{" "}
-          <a href="/privacy" className="text-brand-light underline-offset-2 hover:underline">
+          <a href="/privacy" className="text-brand-light underline underline-offset-2">
             How files are handled
           </a>
         </p>
