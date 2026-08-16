@@ -1,15 +1,15 @@
 # Deployment
 
-**Status:** local exact-artifact path is ready. No Netlify site, DNS change,
-workflow, commit, or production deploy has been performed.
+**Status:** production is live. Git builds stay disconnected. No workflow or
+commit was created for this release.
 
 ## Environments
 
 | Environment | URL |
 |---|---|
 | Local artifact | `http://127.0.0.1:3000` after `npm run build && npm start` |
-| Preview | Netlify draft deploy of `out/` (not created yet) |
-| Production | `https://convert.alexjungean.com` (DNS not changed) |
+| Preview | `https://6a81cd2b2db1afeeaafa3d46--fileflip-convert.netlify.app` |
+| Production | `https://convert.alexjungean.com` |
 
 ## Exact artifact
 
@@ -53,16 +53,12 @@ E2E_PORT=3010 CI=1 npm run test:e2e
 `npm start` serves `out/` with Netlify-style clean URLs, `404.html`, and
 `public/_headers`. It does not run Next.js.
 
-## Netlify site (blocked until credentials)
+## Netlify site
 
-Create a dedicated site in the user's Netlify account with Git builds and
-production auto-publish off. Then, with authorization:
+Dedicated site `fileflip-convert` (`5ac74448-67e1-46b4-ac05-3b53aa1cdb8f`),
+no Git repo, no build command.
 
-1. Upload the tested `out/` as a draft (`--dir=out --no-build`).
-2. Record deploy ID.
-3. Run `BASE_URL=<draft-url> npm run smoke` (HTTP only; no script execution;
-   no file upload).
-4. Promote that deploy ID with the restore API after explicit approval.
+First production deploy ID: `6a81cd2b2db1afeeaafa3d46`.
 
 Do not provision Supabase, object storage, analytics, or upload credentials.
 

@@ -23,6 +23,9 @@ tests/evidence/
 .env.*
 !.env.example
 
+# local Netlify link state
+.netlify/
+
 # local tooling / operating systems
 .cache/
 .DS_Store

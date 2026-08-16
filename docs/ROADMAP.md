@@ -1,25 +1,21 @@
 # Roadmap
 
-## Now — Phase 3 local artifact
+## Now — production live
 
 - [x] Phase 0–2 local MVP: six pairs, `/terms`, Chromium/Firefox evidence
 - [x] Static `out/` artifact, security headers, HTTP-only smoke
-- [x] Documented Netlify `--no-build` upload and restore-API promotion
+- [x] Dedicated Netlify site, exact-artifact draft, restore to production
+- [x] `https://convert.alexjungean.com` DNS/TLS
+- [ ] Search Console for the production host
 - [ ] WebKit matrix
 - [ ] Photographic byte and memory ceilings
-- [ ] Netlify draft of the tested `out/` directory
-- [ ] Production restore of that draft ID
-- [ ] `convert.alexjungean.com` DNS/TLS
 
 ## Phase 3 — production release
 
 - [x] Local production artifact and smoke path
-- [ ] Production services provisioned with approval
-- [ ] `convert.alexjungean.com` DNS and TLS verified
+- [x] Production services provisioned with approval
+- [x] `convert.alexjungean.com` DNS and TLS verified
 - [ ] Search Console/sitemap configured for indexable routes
-
-Netlify, CI workflows, DNS, and production remain blocked until the user
-provides a Netlify site/token and authorizes the remote change.
 
 ## Outside the approved roadmap
 
