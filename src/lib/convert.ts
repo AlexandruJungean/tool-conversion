@@ -114,19 +114,64 @@ type DecodedBitmap = {
   browserOriented: boolean;
 };
 
+async function tryCreateBitmap(
+  blob: Blob,
+  imageOrientation: "none" | "from-image",
+): Promise<ImageBitmap | null> {
+  try {
+    return await createImageBitmap(blob, { imageOrientation });
+  } catch {
+    return null;
+  }
+}
+
+function samplePixel(bitmap: ImageBitmap, x: number, y: number): string {
+  const canvas = createCanvas(1, 1);
+  const context = canvas.getContext("2d") as
+    | OffscreenCanvasRenderingContext2D
+    | CanvasRenderingContext2D
+    | null;
+  if (!context) {
+    return "";
+  }
+  context.drawImage(bitmap, x, y, 1, 1, 0, 0, 1, 1);
+  const data = context.getImageData(0, 0, 1, 1).data;
+  return `${data[0] ?? 0},${data[1] ?? 0},${data[2] ?? 0}`;
+}
+
+function bitmapsDiffer(left: ImageBitmap, right: ImageBitmap): boolean {
+  if (left.width !== right.width || left.height !== right.height) {
+    return true;
+  }
+  const points = [
+    [0, 0],
+    [left.width - 1, 0],
+    [0, left.height - 1],
+    [left.width - 1, left.height - 1],
+  ] as const;
+  return points.some(([x, y]) => samplePixel(left, x, y) !== samplePixel(right, x, y));
+}
+
 async function decodeBitmap(bytes: Uint8Array, mime: string): Promise<DecodedBitmap> {
   const blob = new Blob([toArrayBuffer(bytes)], { type: mime });
-  try {
-    const bitmap = await createImageBitmap(blob, { imageOrientation: "none" });
-    return { bitmap, browserOriented: false };
-  } catch {
-    try {
-      const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
-      return { bitmap, browserOriented: true };
-    } catch {
-      return { bitmap: await createImageBitmap(blob), browserOriented: false };
+  const raw = await tryCreateBitmap(blob, "none");
+  const oriented = await tryCreateBitmap(blob, "from-image");
+  if (raw && oriented) {
+    const browserOriented = !bitmapsDiffer(raw, oriented);
+    if (browserOriented) {
+      raw.close();
+      return { bitmap: oriented, browserOriented: true };
     }
+    oriented.close();
+    return { bitmap: raw, browserOriented: false };
   }
+  if (raw) {
+    return { bitmap: raw, browserOriented: false };
+  }
+  if (oriented) {
+    return { bitmap: oriented, browserOriented: true };
+  }
+  return { bitmap: await createImageBitmap(blob), browserOriented: false };
 }
 
 export async function convertImage(request: ConvertRequest): Promise<ConvertResult> {

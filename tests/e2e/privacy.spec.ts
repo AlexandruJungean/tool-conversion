@@ -1,16 +1,16 @@
 import { expect, test, type Request } from "@playwright/test";
 import { stillJpeg } from "../fixtures/images";
-import { assertNoSensitivePayload, convertInPage, isSameOrigin, waitForPhase0 } from "./helpers";
+import { addImageFile, assertNoSensitivePayload, expectDownloadNamed, isSameOrigin } from "./helpers";
 
 const MARKERS = ["phase0-fixture-comment", "secret-filename.jpg"];
 
-test("initial tool-route requests stay same-origin and processing emits none", async ({ page }) => {
+test("tool-route load stays same-origin and UI conversion emits no requests", async ({ page }) => {
   const requests: Request[] = [];
   page.on("request", (request) => {
     requests.push(request);
   });
 
-  await waitForPhase0(page);
+  await page.goto("/convert/jpeg-to-png");
   await page.waitForLoadState("networkidle");
 
   const origin = new URL(page.url()).origin;
@@ -23,14 +23,16 @@ test("initial tool-route requests stay same-origin and processing emits none", a
   }
 
   const before = requests.length;
-  const result = await convertInPage(page, {
-    pairId: "jpeg-to-png",
-    bytes: stillJpeg(),
-    mime: "image/jpeg",
-    filename: "secret-filename.jpg",
+  await addImageFile(page, {
+    name: "secret-filename.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(stillJpeg()),
   });
-  expect(result.ok, result.message).toBe(true);
+  await expectDownloadNamed(page, "secret-filename.png");
 
-  const processing = requests.slice(before);
-  expect(processing, processing.map((item) => item.url()).join(", ")).toEqual([]);
+  const network = requests.slice(before).filter((request) => request.url().startsWith("http"));
+  expect(network, network.map((item) => item.url()).join(", ")).toEqual([]);
+  for (const request of requests.slice(before)) {
+    assertNoSensitivePayload(request, MARKERS);
+  }
 });

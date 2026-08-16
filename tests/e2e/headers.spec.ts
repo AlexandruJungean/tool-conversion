@@ -15,6 +15,8 @@ test("artifact responses carry security headers and a same-origin CSP", async ({
   const csp = response.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("worker-src 'self' blob:");
+  expect(csp).toContain("img-src 'self' blob:");
+  expect(csp).not.toContain("data:");
   expect(csp).toContain("connect-src 'self'");
   expect(csp).not.toMatch(/google-analytics|hotjar|sentry|segment/i);
   expect(response.headers()["cache-control"]).not.toMatch(/no-store/i);

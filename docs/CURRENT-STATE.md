@@ -2,8 +2,8 @@
 
 **Date:** 2026-08-16
 **Stage:** Phase 3 production is live on the convert subdomain
-**Next action:** Search Console for the production host; WebKit matrix,
-photographic ceilings, and GitHub workflows remain open
+**Next action:** Redeploy the local `out/` artifact; then Search Console,
+WebKit matrix, photographic ceilings, and GitHub workflows remain open
 
 | Item | Status |
 |---|---|
@@ -42,8 +42,9 @@ Smoke is HTTP-only: no script execution and no file upload.
 
 ## Unresolved gates
 
-1. Search Console for `convert.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
-2. WebKit capability and privacy proofs (`E2E_WEBKIT=1` is opt-in, not default)
-3. Photographic per-file byte and peak-memory ceilings (`maxFileBytes` / `maxPeakMemoryBytes` remain Infinity)
-4. Node 24 local vs documented Netlify Node 22 (static artifact; no server runtime)
-5. GitHub workflows still not added (CI/CD guide stays inactive until authorized)
+1. Production still serves deploy `6a81cd2b2db1afeeaafa3d46` — rebuild and restore exact `out/`
+2. Search Console for `convert.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
+3. WebKit capability and privacy proofs (`E2E_WEBKIT=1` is opt-in, not default)
+4. Photographic per-file byte and peak-memory ceilings (`maxFileBytes` / `maxPeakMemoryBytes` remain Infinity; not guessed)
+5. Node 24 local vs documented Netlify Node 22 (static artifact; no server runtime)
+6. GitHub workflows still not added (CI/CD guide stays inactive until authorized)

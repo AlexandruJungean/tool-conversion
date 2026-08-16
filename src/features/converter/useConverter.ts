@@ -272,6 +272,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
   const reconvertMatching = useCallback(
     (activePair: ConversionPair, activeOptions: ConvertOptions) => {
       const gen = ++generation.current;
+      worker.terminate();
       batchPixels.current = 0;
       setState((current) => {
         const nextItems = current.items.map((item) => {
@@ -302,7 +303,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
         return { ...current, items: nextItems };
       });
     },
-    [convertOne, disposeItemUrls],
+    [convertOne, disposeItemUrls, worker],
   );
 
   const addFiles = useCallback(

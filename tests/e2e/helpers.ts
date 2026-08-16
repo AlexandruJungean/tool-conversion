@@ -112,6 +112,34 @@ export async function readPixelInPage(
   );
 }
 
+export async function addImageFile(
+  page: Page,
+  file: { name: string; mimeType: string; buffer: Buffer },
+): Promise<void> {
+  await page.locator("#add-images").setInputFiles(file);
+}
+
+export async function expectDownloadNamed(page: Page, name: string): Promise<void> {
+  await expect(page.getByText(name)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
+}
+
+export async function downloadOutput(page: Page): Promise<Buffer> {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download" }).click(),
+  ]);
+  const stream = await download.createReadStream();
+  if (!stream) {
+    throw new Error("Download stream was not available.");
+  }
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
 export function isSameOrigin(url: string, origin: string): boolean {
   return url.startsWith(origin) || url.startsWith("blob:") || url.startsWith("data:");
 }

@@ -49,6 +49,34 @@ test.describe("browser conversion contract", () => {
     near(topRight.g, 0, 45);
     near(topRight.b, 0, 45);
 
+    const mirrors = [
+      { orientation: 2, width: 16, height: 8, x: 0, y: 0, r: 0, g: 255, b: 0 },
+      { orientation: 4, width: 16, height: 8, x: 0, y: 0, r: 0, g: 0, b: 255 },
+      { orientation: 5, width: 8, height: 16, x: 0, y: 0, r: 255, g: 0, b: 0 },
+      { orientation: 7, width: 8, height: 16, x: 0, y: 0, r: 255, g: 255, b: 0 },
+    ] as const;
+    for (const item of mirrors) {
+      const mirrored = await convertInPage(page, {
+        pairId: "jpeg-to-png",
+        bytes: jpegWithOrientation(item.orientation, 16, 8),
+        mime: "image/jpeg",
+        filename: `oriented-${item.orientation}.jpg`,
+      });
+      expect(mirrored.ok, mirrored.message).toBe(true);
+      expect(mirrored.width).toBe(item.width);
+      expect(mirrored.height).toBe(item.height);
+      const pixel = await readPixelInPage(
+        page,
+        fromBase64(mirrored.bytesBase64),
+        "image/png",
+        item.x,
+        item.y,
+      );
+      near(pixel.r, item.r, 45);
+      near(pixel.g, item.g, 45);
+      near(pixel.b, item.b, 45);
+    }
+
     expect(await page.evaluate(() => window.__FILEFLIP_PHASE0__!.objectUrlCount())).toBeGreaterThan(0);
     await page.evaluate(() => window.__FILEFLIP_PHASE0__!.revokeAll());
     expect(await page.evaluate(() => window.__FILEFLIP_PHASE0__!.objectUrlCount())).toBe(0);

@@ -8,7 +8,7 @@ export const SECURITY_HEADER_VALUES = {
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    "img-src 'self' blob:",
     "font-src 'self'",
     "worker-src 'self' blob:",
     "connect-src 'self'",

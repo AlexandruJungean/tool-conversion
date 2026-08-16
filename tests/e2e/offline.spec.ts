@@ -1,31 +1,42 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { PAIR_IDS } from "@/types/conversion";
-import { convertInPage, createBrowserSource, waitForPhase0 } from "./helpers";
+import { stillJpeg, stillPng } from "../fixtures/images";
+import { addImageFile, createBrowserSource, expectDownloadNamed } from "./helpers";
 
-test("all six pairs work after bundled assets load with the network disabled", async ({ page, context }) => {
-  await waitForPhase0(page);
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => window.__FILEFLIP_PHASE0__!.preloadWorker());
-  await page.waitForTimeout(250);
-  await context.setOffline(true);
+const PAIR_CASES = [
+  { id: "jpeg-to-png", filename: "offline.jpg", mime: "image/jpeg", output: "offline.png" },
+  { id: "jpeg-to-webp", filename: "offline.jpg", mime: "image/jpeg", output: "offline.webp" },
+  { id: "png-to-jpeg", filename: "offline.png", mime: "image/png", output: "offline.jpg" },
+  { id: "png-to-webp", filename: "offline.png", mime: "image/png", output: "offline.webp" },
+  { id: "webp-to-jpeg", filename: "offline.webp", mime: "image/webp", output: "offline.jpg" },
+  { id: "webp-to-png", filename: "offline.webp", mime: "image/webp", output: "offline.png" },
+] as const;
 
-  const sources = {
-    jpeg: await createBrowserSource(page, "jpeg"),
-    png: await createBrowserSource(page, "png"),
-    webp: await createBrowserSource(page, "webp"),
-  };
+async function sourceBuffer(page: Page, mime: string): Promise<Buffer> {
+  if (mime === "image/jpeg") {
+    return Buffer.from(stillJpeg());
+  }
+  if (mime === "image/png") {
+    return Buffer.from(stillPng());
+  }
+  return Buffer.from(await createBrowserSource(page, "webp"));
+}
 
-  for (const pairId of PAIR_IDS) {
-    const source = pairId.startsWith("jpeg") ? "jpeg" : pairId.startsWith("png") ? "png" : "webp";
-    const result = await convertInPage(page, {
-      pairId,
-      bytes: sources[source],
-      mime: source === "jpeg" ? "image/jpeg" : source === "png" ? "image/png" : "image/webp",
-      filename: `offline.${source === "jpeg" ? "jpg" : source}`,
-      useWorker: true,
+test("all six pair routes convert from the picker after the network is disabled", async ({ page, context }) => {
+  expect(PAIR_CASES.map((item) => item.id)).toEqual([...PAIR_IDS]);
+
+  for (const pair of PAIR_CASES) {
+    await context.setOffline(false);
+    await page.goto(`/convert/${pair.id}`);
+    await page.waitForLoadState("networkidle");
+    const buffer = await sourceBuffer(page, pair.mime);
+    await context.setOffline(true);
+    await addImageFile(page, {
+      name: pair.filename,
+      mimeType: pair.mime,
+      buffer,
     });
-    expect(result.ok, `${pairId}: ${result.message}`).toBe(true);
-    expect(result.byteLength).toBeGreaterThan(0);
+    await expectDownloadNamed(page, pair.output);
   }
 
   await context.setOffline(false);

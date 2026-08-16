@@ -1,49 +1,50 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { PAIR_IDS } from "@/types/conversion";
-import { convertInPage, createBrowserSource, waitForPhase0 } from "./helpers";
+import { stillJpeg, stillPng } from "../fixtures/images";
+import { addImageFile, createBrowserSource, downloadOutput, expectDownloadNamed } from "./helpers";
 
-test("runtime probes decode and encode all six registry pairs", async ({ page }) => {
-  await waitForPhase0(page);
-  const results = await page.evaluate(() => window.__FILEFLIP_PHASE0__!.probeAll());
-  expect(results.map((item) => item.pairId)).toEqual([...PAIR_IDS]);
-  for (const result of results) {
-    expect(result, result.error?.message).toMatchObject({ ok: true });
-    expect(result.outputMime).toMatch(/^image\/(jpeg|png|webp)$/);
+const PAIR_CASES = [
+  { id: "jpeg-to-png", filename: "probe.jpg", mime: "image/jpeg", output: "probe.png" },
+  { id: "jpeg-to-webp", filename: "probe.jpg", mime: "image/jpeg", output: "probe.webp" },
+  { id: "png-to-jpeg", filename: "probe.png", mime: "image/png", output: "probe.jpg" },
+  { id: "png-to-webp", filename: "probe.png", mime: "image/png", output: "probe.webp" },
+  { id: "webp-to-jpeg", filename: "probe.webp", mime: "image/webp", output: "probe.jpg" },
+  { id: "webp-to-png", filename: "probe.webp", mime: "image/webp", output: "probe.png" },
+] as const;
+
+async function sourceBuffer(page: Page, mime: string): Promise<Buffer> {
+  if (mime === "image/jpeg") {
+    return Buffer.from(stillJpeg());
   }
-});
+  if (mime === "image/png") {
+    return Buffer.from(stillPng());
+  }
+  return Buffer.from(await createBrowserSource(page, "webp"));
+}
 
-test("worker path encodes each pair with a matching output signature", async ({ page }) => {
-  await waitForPhase0(page);
+function hexPrefix(bytes: Buffer, length: number): string {
+  return [...bytes.subarray(0, length)].map((value) => value.toString(16).padStart(2, "0")).join(" ");
+}
 
-  const sources = {
-    jpeg: await createBrowserSource(page, "jpeg"),
-    png: await createBrowserSource(page, "png"),
-    webp: await createBrowserSource(page, "webp"),
-  };
+test("each pair route decodes and encodes with a matching output signature", async ({ page }) => {
+  expect(PAIR_CASES.map((item) => item.id)).toEqual([...PAIR_IDS]);
 
-  for (const pairId of PAIR_IDS) {
-    const source = pairId.startsWith("jpeg") ? "jpeg" : pairId.startsWith("png") ? "png" : "webp";
-    const result = await convertInPage(page, {
-      pairId,
-      bytes: sources[source],
-      mime: source === "jpeg" ? "image/jpeg" : source === "png" ? "image/png" : "image/webp",
-      filename: `probe.${source === "jpeg" ? "jpg" : source}`,
-      useWorker: true,
+  for (const pair of PAIR_CASES) {
+    await page.goto(`/convert/${pair.id}`);
+    await addImageFile(page, {
+      name: pair.filename,
+      mimeType: pair.mime,
+      buffer: await sourceBuffer(page, pair.mime),
     });
-    expect(result.ok, `${pairId}: ${result.message}`).toBe(true);
-    expect(result.byteLength).toBeGreaterThan(0);
-    if (pairId.endsWith("jpeg")) {
-      expect(result.mime).toBe("image/jpeg");
-      expect(result.extension).toBe(".jpg");
-      expect(result.signatureHex?.startsWith("ff d8 ff")).toBe(true);
-    } else if (pairId.endsWith("png")) {
-      expect(result.mime).toBe("image/png");
-      expect(result.extension).toBe(".png");
-      expect(result.signatureHex?.startsWith("89 50 4e 47")).toBe(true);
+    await expectDownloadNamed(page, pair.output);
+    const output = await downloadOutput(page);
+    expect(output.byteLength).toBeGreaterThan(0);
+    if (pair.id.endsWith("jpeg")) {
+      expect(hexPrefix(output, 3)).toBe("ff d8 ff");
+    } else if (pair.id.endsWith("png")) {
+      expect(hexPrefix(output, 4)).toBe("89 50 4e 47");
     } else {
-      expect(result.mime).toBe("image/webp");
-      expect(result.extension).toBe(".webp");
-      expect(result.signatureHex?.startsWith("52 49 46 46")).toBe(true);
+      expect(hexPrefix(output, 4)).toBe("52 49 46 46");
     }
   }
 });

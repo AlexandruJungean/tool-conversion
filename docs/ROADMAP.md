@@ -6,6 +6,7 @@
 - [x] Static `out/` artifact, security headers, HTTP-only smoke
 - [x] Dedicated Netlify site, exact-artifact draft, restore to production
 - [x] `https://convert.alexjungean.com` DNS/TLS
+- [ ] Redeploy current local `out/` (worker cancel, UI privacy/offline/capability, CSP)
 - [ ] Search Console for the production host
 - [ ] WebKit matrix
 - [ ] Photographic byte and memory ceilings

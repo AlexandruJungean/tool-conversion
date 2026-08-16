@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PAIR_COPY } from "@/lib/pair-copy";
 import { PAIR_IDS } from "@/types/conversion";
-import { stillJpeg, stillPng } from "../fixtures/images";
+import { jpegWithOrientation, stillJpeg, stillPng } from "../fixtures/images";
 import { createBrowserSource } from "./helpers";
 
 const PAIR_CASES = [
@@ -97,6 +97,16 @@ test("pair route focuses Add images and keeps it above the fold", async ({ page 
   await expect(page.locator("#add-images")).toBeFocused();
   await expect(page.getByTestId("add-images-zone")).toBeInViewport();
   await expect(page.getByLabel("JPEG background")).toBeVisible();
+});
+
+test("pair route applies EXIF orientation in the result row", async ({ page }) => {
+  await page.goto("/convert/jpeg-to-png");
+  await page.locator("#add-images").setInputFiles({
+    name: "oriented.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(jpegWithOrientation(6, 16, 8)),
+  });
+  await expect(page.getByText("oriented.png · 8×16")).toBeVisible({ timeout: 15_000 });
 });
 
 test("homepage can start a new source after the last file is removed", async ({ page }) => {
