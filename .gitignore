@@ -10,12 +10,13 @@ dist/
 build/
 .turbo/
 *.tsbuildinfo
-next-env.d.ts
 
 # tests
 coverage/
 playwright-report/
 test-results/
+tests/evidence/
+.playwright-sysroot/
 
 # secrets (keep the documented template)
 .env

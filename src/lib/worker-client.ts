@@ -1,0 +1,156 @@
+import { toArrayBuffer } from "@/lib/bytes";
+import { fail } from "@/lib/validation";
+import type {
+  ConvertOptions,
+  ConvertResult,
+  PairId,
+  RejectionCode,
+  ResourceCeilings,
+} from "@/types/conversion";
+import type { WorkerConvertRequest, WorkerErr, WorkerOk } from "@/workers/convert.worker";
+
+const REJECTION_CODES: readonly RejectionCode[] = [
+  "unsupported-format",
+  "svg-rejected",
+  "avif-rejected",
+  "animation-rejected",
+  "identity-pair",
+  "unregistered-pair",
+  "mime-mismatch",
+  "extension-mismatch",
+  "signature-mismatch",
+  "malformed-input",
+  "truncated-input",
+  "decode-failed",
+  "encode-failed",
+  "encoder-fallback",
+  "capability-failed",
+  "over-file-bytes",
+  "over-decoded-pixels",
+  "over-longest-edge",
+  "over-batch-bytes",
+  "over-batch-pixels",
+  "timeout",
+];
+
+function asRejectionCode(code: string): RejectionCode {
+  return REJECTION_CODES.includes(code as RejectionCode)
+    ? (code as RejectionCode)
+    : "capability-failed";
+}
+
+type Pending = {
+  resolve: (result: ConvertResult) => void;
+  timer: number | undefined;
+};
+
+export class ConversionWorkerClient {
+  private worker: Worker | null = null;
+  private readonly pending = new Map<string, Pending>();
+  private nextId = 0;
+
+  start(): void {
+    if (this.worker) {
+      return;
+    }
+    this.worker = new Worker(new URL("../workers/convert.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    this.worker.onmessage = (event: MessageEvent<WorkerOk | WorkerErr>) => {
+      const message = event.data;
+      const waiter = this.pending.get(message.requestId);
+      if (!waiter) {
+        return;
+      }
+      this.pending.delete(message.requestId);
+      if (waiter.timer !== undefined) {
+        self.clearTimeout(waiter.timer);
+      }
+      if (message.type === "error") {
+        waiter.resolve({
+          ok: false,
+          error: fail(asRejectionCode(message.code), message.message),
+        });
+        return;
+      }
+      const bytes = new Uint8Array(message.bytes);
+      waiter.resolve({
+        ok: true,
+        pairId: message.pairId,
+        blob: new Blob([bytes], { type: message.mime }),
+        bytes,
+        mime: message.mime,
+        extension: message.extension,
+        width: message.width,
+        height: message.height,
+        sourceWidth: message.sourceWidth,
+        sourceHeight: message.sourceHeight,
+        orientation: message.orientation,
+      });
+    };
+    this.worker.onerror = () => {
+      this.rejectAll("The conversion worker failed.");
+    };
+  }
+
+  async convert(input: {
+    pairId: PairId;
+    bytes: Uint8Array;
+    mime?: string;
+    filename?: string;
+    options?: ConvertOptions;
+    ceilings?: ResourceCeilings;
+    timeoutMs?: number;
+  }): Promise<ConvertResult> {
+    this.start();
+    if (!this.worker) {
+      return { ok: false, error: fail("capability-failed", "The conversion worker is unavailable.") };
+    }
+
+    const requestId = `req-${this.nextId++}`;
+    const copy = toArrayBuffer(input.bytes);
+
+    return new Promise((resolve) => {
+      const timer =
+        input.timeoutMs && Number.isFinite(input.timeoutMs)
+          ? self.setTimeout(() => {
+              this.pending.delete(requestId);
+              resolve({
+                ok: false,
+                error: fail("timeout", `Conversion exceeded ${input.timeoutMs} ms.`),
+              });
+            }, input.timeoutMs)
+          : undefined;
+
+      this.pending.set(requestId, { resolve, timer });
+
+      const message: WorkerConvertRequest = {
+        type: "convert",
+        requestId,
+        pairId: input.pairId,
+        bytes: copy,
+        mime: input.mime,
+        filename: input.filename,
+        options: input.options,
+        ceilings: input.ceilings,
+      };
+      this.worker?.postMessage(message, [copy]);
+    });
+  }
+
+  terminate(): void {
+    this.rejectAll("The conversion worker was terminated.");
+    this.worker?.terminate();
+    this.worker = null;
+  }
+
+  private rejectAll(message: string): void {
+    for (const [id, waiter] of this.pending) {
+      if (waiter.timer !== undefined) {
+        self.clearTimeout(waiter.timer);
+      }
+      waiter.resolve({ ok: false, error: fail("capability-failed", message) });
+      this.pending.delete(id);
+    }
+  }
+}

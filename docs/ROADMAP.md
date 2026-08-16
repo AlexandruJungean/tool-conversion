@@ -1,20 +1,23 @@
 # Roadmap
 
-## Now — documentation foundation
+## Now — Phase 0 foundation
 
 - [x] Private GitHub repository `AlexandruJungean/tool-conversion`
 - [x] WSL folder `~/projects/tool-conversion`
 - [x] SSH `origin`
 - [x] Product, architecture, security, branding, SEO, testing, and deployment plans
 - [x] Dedicated `START-PROMPT.md`
-- [ ] Phase 0 Next.js application scaffold and typed registry
+- [x] Phase 0 Next.js application scaffold and typed registry
+- [x] Local lint, typecheck, Vitest, lockfile, and production build
+- [ ] Playwright browser/OS libraries on this WSL host
+- [ ] Browser capability matrix, resource ceilings, and privacy/offline evidence
 
-## Next — Phase 0 only
+## Next — finish Phase 0 only
 
-- [ ] Scaffold local tooling without workflows, CI, deploys, or remote resources.
-- [ ] Implement exactly `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`,
+- [x] Scaffold local tooling without workflows, CI, deploys, or remote resources.
+- [x] Implement exactly `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`,
       `PNG → WebP`, `WebP → JPEG`, and `WebP → PNG` in one typed registry.
-- [ ] Add synthetic fixtures for signatures, MIME/extensions, malformed/truncated
+- [x] Add synthetic fixtures for signatures, MIME/extensions, malformed/truncated
       inputs, orientation/metadata, alpha/JPEG flattening, animation, AVIF/SVG,
       unsupported pairs, and object URL cleanup.
 - [ ] Record decode/encode capability results across the approved browser/device matrix.
@@ -22,8 +25,8 @@
       timeout, and memory ceilings.
 - [ ] Prove same-origin-only loading, zero processing requests, and offline
       processing for all six pairs after bundled assets/codecs load.
-- [ ] Run all local checks and a clean production build, update evidence, and
-      stop for explicit Phase 1 approval.
+- [ ] Re-run `npm run test:e2e` after OS libraries are installed, update evidence,
+      and stop for explicit Phase 1 approval.
 
 ## Phase 1 — blocked pending approval
 
