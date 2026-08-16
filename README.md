@@ -6,8 +6,7 @@ A browser-first still-image converter. The six registry pairs are published.
 **Local WSL path:** `~/projects/tool-conversion`
 **GitHub:** `git@github.com:AlexandruJungean/tool-conversion.git`
 **Status:** Phase 3 is live. Redeploy the current local artifact. WebKit
-measurement, Search Console, photographic byte/memory ceilings, and GitHub
-workflows remain open.
+measurement, Search Console, and GitHub workflows remain open.
 
 > Convert images without giving up your files.
 

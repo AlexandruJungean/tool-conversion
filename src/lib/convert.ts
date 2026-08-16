@@ -11,8 +11,10 @@ import {
 import { DEFAULT_JPEG_BACKGROUND, FORMATS, getPair } from "@/lib/registry";
 import {
   fail,
+  estimatePeakMemoryBytes,
   gateBatchTotals,
   gateDecodedSize,
+  gatePeakMemory,
   inspectBytes,
   inspectPair,
   verifyOutputSignature,
@@ -228,6 +230,15 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
   if (sizeError) {
     bitmap.close();
     return { ok: false, error: sizeError };
+  }
+
+  const peakError = gatePeakMemory(
+    estimatePeakMemoryBytes(request.bytes.byteLength, sourceWidth, sourceHeight),
+    ceilings.maxPeakMemoryBytes,
+  );
+  if (peakError) {
+    bitmap.close();
+    return { ok: false, error: peakError };
   }
 
   const batchError = gateBatchTotals(

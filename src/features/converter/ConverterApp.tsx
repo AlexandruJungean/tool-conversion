@@ -305,7 +305,8 @@ function HomeSupportingCopy() {
         <h3 className="font-medium text-text">Limitation</h3>
         <p className="mt-1">
           Output is browser Canvas encoding, not a lossless restore. The measured longest
-          edge is 2048 px. Files never leave this browser after the page assets load.
+          edge is 2048 px. Encoded files above 16 MiB are rejected before decode. Files
+          never leave this browser after the page assets load.
         </p>
       </div>
       <div>

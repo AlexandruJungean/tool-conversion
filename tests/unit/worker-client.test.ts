@@ -49,4 +49,23 @@ describe("ConversionWorkerClient", () => {
     expect(result).toMatchObject({ ok: false, error: { code: "cancelled" } });
     expect(client.isRunning()).toBe(false);
   });
+
+  it("times out a stuck job and stops the worker when nothing else is pending", async () => {
+    vi.stubGlobal("Worker", FakeWorker);
+    const client = new ConversionWorkerClient();
+    expect(await client.start()).toBe(true);
+
+    const job = client.convert({
+      pairId: "jpeg-to-png",
+      bytes: new Uint8Array([0xff, 0xd8, 0xff]),
+      timeoutMs: 20,
+    });
+    await vi.waitFor(() => {
+      expect(workers[0]?.messages.length).toBe(1);
+    });
+
+    const result = await job;
+    expect(result).toMatchObject({ ok: false, error: { code: "timeout" } });
+    expect(client.isRunning()).toBe(false);
+  });
 });

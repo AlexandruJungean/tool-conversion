@@ -30,6 +30,7 @@ const REJECTION_CODES: readonly RejectionCode[] = [
   "over-longest-edge",
   "over-batch-bytes",
   "over-batch-pixels",
+  "over-peak-memory",
   "timeout",
   "source-mismatch",
   "cancelled",
@@ -150,6 +151,9 @@ export class ConversionWorkerClient {
                 ok: false,
                 error: fail("timeout", `Conversion exceeded ${input.timeoutMs} ms.`),
               });
+              if (this.pending.size === 0) {
+                this.abandonWorker();
+              }
             }, input.timeoutMs)
           : undefined;
 
@@ -172,6 +176,10 @@ export class ConversionWorkerClient {
 
   terminate(): void {
     this.rejectAll("The conversion worker was terminated.", "cancelled");
+    this.abandonWorker();
+  }
+
+  private abandonWorker(): void {
     this.worker?.terminate();
     this.worker = null;
     this.started = null;

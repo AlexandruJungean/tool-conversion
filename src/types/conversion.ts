@@ -34,6 +34,7 @@ export type RejectionCode =
   | "over-longest-edge"
   | "over-batch-bytes"
   | "over-batch-pixels"
+  | "over-peak-memory"
   | "timeout"
   | "source-mismatch"
   | "cancelled";

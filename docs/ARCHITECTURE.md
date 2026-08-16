@@ -58,10 +58,12 @@ Adapt the structure to the actual scaffold; do not add empty abstraction layers.
   metadata, MIME values, signatures, extensions, encoder choices, and tests.
 - JPEG target conversion composites alpha onto the background selected before
   processing, initialized to white (`#FFFFFF`). PNG/WebP targets preserve alpha.
-- Resource ceilings are not guessed. Phase 0 measures per-file bytes, decoded
-  pixels, longest edge, aggregate batch bytes/pixels, concurrency, timeout, and
-  peak memory across the approved browser/device matrix. Exact approved values
-  are then configured client-side and tested at both sides of each boundary.
+- Resource ceilings are not guessed. Phase 0 measures decoded pixels, longest
+  edge, concurrency, and timeout on the approved browser/device matrix. Encoded
+  file/batch bytes and estimated peak working set are derived from that pixel
+  ceiling (uncompressed RGBA and a 3-buffer working set). Peak JS heap was not
+  a reliable signal. Exact values are configured client-side and tested at both
+  sides of each boundary.
 - No shared service across the five tools until two implemented products prove the same stable need.
 
 ## Browser capability gate

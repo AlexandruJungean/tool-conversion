@@ -394,6 +394,23 @@ export function gateDecodedSize(
   return null;
 }
 
+export function estimatePeakMemoryBytes(fileBytes: number, width: number, height: number): number {
+  return fileBytes + width * height * 4 * 3;
+}
+
+export function gatePeakMemory(
+  estimate: number,
+  maxPeakMemoryBytes: number,
+): ConversionError | null {
+  if (estimate > maxPeakMemoryBytes) {
+    return fail(
+      "over-peak-memory",
+      `Estimated working set is ${estimate} bytes, above the ${maxPeakMemoryBytes} byte limit.`,
+    );
+  }
+  return null;
+}
+
 export function gateBatchTotals(
   totals: { bytes: number; pixels: number },
   ceilings: Pick<ResourceCeilings, "maxBatchBytes" | "maxBatchPixels">,
