@@ -51,8 +51,8 @@ describe("typed conversion registry", () => {
     expect(targetsFor("webp")).toEqual(["jpeg", "png"]);
   });
 
-  it("publishes only the Phase 1 JPEG → WebP pair route", () => {
-    expect(publishedPairs().map((pair) => pair.id)).toEqual(["jpeg-to-webp"]);
+  it("publishes every registry pair route", () => {
+    expect(publishedPairs().map((pair) => pair.id)).toEqual([...PAIR_IDS]);
   });
 });
 

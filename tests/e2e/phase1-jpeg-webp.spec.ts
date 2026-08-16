@@ -24,23 +24,30 @@ test("pair route starts JPEG → WebP automatically and keeps a mixed PNG as a m
   await expect(page.getByText(/This batch is JPEG/)).toBeVisible();
 });
 
-test("unpublished pair routes are real 404s and stay out of the sitemap", async ({ request }) => {
-  const missing = await request.get("/convert/png-to-jpeg");
-  expect(missing.status()).toBe(404);
+test("identity and non-registry pair routes are real 404s and stay out of the sitemap", async ({
+  request,
+}) => {
+  const published = await request.get("/convert/png-to-jpeg");
+  expect(published.status()).toBe(200);
 
   const identity = await request.get("/convert/jpeg-to-jpeg");
   expect(identity.status()).toBe(404);
+
+  const avif = await request.get("/convert/jpeg-to-avif");
+  expect(avif.status()).toBe(404);
 
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   const body = await sitemap.text();
   expect(body).toContain("/convert/jpeg-to-webp");
-  expect(body).not.toContain("/convert/png-to-jpeg");
+  expect(body).toContain("/convert/png-to-jpeg");
+  expect(body).toContain("/terms");
   expect(body).not.toContain("/convert/jpeg-to-jpeg");
+  expect(body).not.toContain("/convert/jpeg-to-avif");
 });
 
-test("privacy and pair pages include the footer contract", async ({ page }) => {
-  for (const path of ["/privacy", "/convert/jpeg-to-webp"]) {
+test("privacy, terms, and pair pages include the footer contract", async ({ page }) => {
+  for (const path of ["/privacy", "/terms", "/convert/jpeg-to-webp"]) {
     await page.goto(path);
     const footer = page.locator("footer");
     await expect(footer).toHaveText("Developed by Alexandru Jungean");

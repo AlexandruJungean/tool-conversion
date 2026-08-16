@@ -1,7 +1,7 @@
 {
   "name": "fileflip",
   "private": true,
-  "description": "Browser-local image converter. Phase 1 vertical: JPEG → WebP.",
+  "description": "Browser-local still-image converter for six JPEG, PNG, and WebP pairs.",
   "engines": {
     "node": ">=22"
   },

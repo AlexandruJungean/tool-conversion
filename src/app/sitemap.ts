@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, lastModified: now },
     { url: `${SITE_URL}/privacy`, lastModified: now },
+    { url: `${SITE_URL}/terms`, lastModified: now },
     ...publishedPairs().map((pair) => ({
       url: `${SITE_URL}/convert/${pair.id}`,
       lastModified: now,

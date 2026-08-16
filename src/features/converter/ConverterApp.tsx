@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ConversionPair } from "@/lib/registry";
-import { DEFAULT_JPEG_BACKGROUND } from "@/lib/registry";
+import { pairCopy } from "@/lib/pair-copy";
 import { useConverter, type ConverterMode } from "@/features/converter/useConverter";
 import type { ImageFormat } from "@/types/conversion";
 
@@ -50,6 +50,10 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
           images to convert locally.{" "}
           <a href="/privacy" className="text-brand-light underline underline-offset-2">
             How files are handled
+          </a>
+          {" · "}
+          <a href="/terms" className="text-brand-light underline underline-offset-2">
+            Terms
           </a>
         </p>
       </header>
@@ -150,6 +154,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
         </details>
 
         <label
+          data-testid="add-images-zone"
           className="flex cursor-pointer flex-col items-start gap-2 rounded-md border border-dashed border-brand/40 bg-brand/5 px-4 py-8 text-sm text-text-secondary focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand"
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
@@ -256,25 +261,38 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
         </div>
       </section>
 
-      {mode === "pair" && lockedPair ? (
-        <section className="space-y-2 text-sm text-text-secondary">
-          <h2 className="font-display text-xl font-medium text-text">{lockedPair.label}</h2>
-          <p>
-            This page converts still {lockedPair.source.toUpperCase()} images to{" "}
-            {lockedPair.target.toUpperCase()} in the browser. Animated input, SVG, AVIF, and
-            same-format conversion are rejected. Orientation is applied to pixels and source
-            metadata is not copied.
-          </p>
-          {lockedPair.target === "jpeg" ? (
-            <p>
-              JPEG output is opaque. Transparent pixels are flattened onto the background,
-              default {DEFAULT_JPEG_BACKGROUND}.
-            </p>
-          ) : (
-            <p>PNG and WebP outputs keep transparency when the source has alpha.</p>
-          )}
-        </section>
-      ) : null}
+      {mode === "pair" && lockedPair ? <PairSupportingCopy pair={lockedPair} /> : null}
     </main>
+  );
+}
+
+function PairSupportingCopy({ pair }: { pair: ConversionPair }) {
+  const copy = pairCopy(pair.id);
+  return (
+    <section data-testid="pair-copy" className="space-y-4 text-sm text-text-secondary">
+      <h2 className="font-display text-xl font-medium text-text">{pair.label}</h2>
+      <p>{copy.lede}</p>
+      <div>
+        <h3 className="font-medium text-text">Example</h3>
+        <p className="mt-1">{copy.example}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-text">Limitation</h3>
+        <p className="mt-1">{copy.limitation}</p>
+      </div>
+      <div>
+        <h2 className="font-display text-xl font-medium text-text">
+          Questions about {pair.label}
+        </h2>
+        <dl className="mt-3 space-y-3">
+          {copy.faq.map((item) => (
+            <div key={item.question}>
+              <dt className="font-medium text-text">{item.question}</dt>
+              <dd className="mt-1">{item.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }

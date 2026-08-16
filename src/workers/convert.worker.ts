@@ -1,6 +1,9 @@
 import { toArrayBuffer } from "@/lib/bytes";
 import { convertImage } from "@/lib/convert";
-import type { WorkerConvertRequest, WorkerErr, WorkerOk } from "@/workers/protocol";
+import type { WorkerConvertRequest, WorkerErr, WorkerOk, WorkerReady } from "@/workers/protocol";
+
+const ready: WorkerReady = { type: "ready" };
+self.postMessage(ready);
 
 self.onmessage = async (event: MessageEvent<WorkerConvertRequest>) => {
   const message = event.data;

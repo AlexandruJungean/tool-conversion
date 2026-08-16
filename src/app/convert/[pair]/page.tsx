@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ConverterApp } from "@/features/converter/ConverterApp";
+import { pairCopy } from "@/lib/pair-copy";
 import { getPair, isPublishedPairId, publishedPairs } from "@/lib/registry";
 
 type RouteParams = { pair: string };
@@ -23,8 +24,14 @@ export async function generateMetadata({
   const pair = getPair(slug);
   return {
     title: `Convert ${pair.label}`,
-    description: `Convert still ${pair.source.toUpperCase()} images to ${pair.target.toUpperCase()} in this browser. Files are not uploaded.`,
+    description: pairCopy(pair.id).metaDescription,
     alternates: { canonical: `/convert/${pair.id}` },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: `Convert ${pair.label}`,
+      description: pairCopy(pair.id).metaDescription,
+      url: `/convert/${pair.id}`,
+    },
   };
 }
 

@@ -1,0 +1,16 @@
+# FileFlip
+
+FileFlip converts still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
+
+Published conversions:
+
+- /convert/jpeg-to-png
+- /convert/jpeg-to-webp
+- /convert/png-to-jpeg
+- /convert/png-to-webp
+- /convert/webp-to-jpeg
+- /convert/webp-to-png
+
+Also public: / /privacy /terms
+
+Identity conversions, AVIF, SVG, and animation are not offered.

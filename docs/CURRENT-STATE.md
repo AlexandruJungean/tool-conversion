@@ -1,21 +1,21 @@
 # Current state
 
 **Date:** 2026-08-16
-**Stage:** Phase 1 vertical slice implemented; Phase 0 browser evidence recorded for Chromium and Firefox
-**Next action:** review the JPEG → WebP slice; Phase 2 (remaining pair routes and hardening) needs separate approval
+**Stage:** Phase 2 MVP implemented locally; Netlify preview and production remain unauthorized
+**Next action:** review the six published pair routes; Phase 3 / Netlify / DNS need separate approval
 
 | Item | Status |
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-conversion` |
 | Local WSL path | `~/projects/tool-conversion` |
 | `origin` | `git@github.com:AlexandruJungean/tool-conversion.git` |
-| Next.js app | Phase 1 converter on `/` plus published `/convert/jpeg-to-webp` |
+| Next.js app | Homepage converter plus all six registry pair routes, `/privacy`, `/terms` |
 | Typed conversion registry | exactly six directed pairs |
-| Published pair routes | `jpeg-to-webp` only |
+| Published pair routes | all six registry rows |
 | Browser capability matrix | pass on Chromium 151, Firefox 153, mobile Chromium 151 |
 | Resource ceilings | pixel/edge/concurrency/timeout proposed from evidence |
 | Privacy/offline evidence | pass on the measured browsers |
-| Automated tests | Vitest 25; Playwright Chromium/Firefox/mobile capability, privacy, offline, Phase 1, and a11y pass |
+| Automated tests | Vitest 26; Playwright 72 passed on Chromium/Firefox/mobile |
 | WebKit | not measured; OS libraries still missing |
 | Supabase / R2 / Netlify | not provisioned |
 | Production domain | planned `https://convert.alexjungean.com` |
@@ -41,13 +41,13 @@ Playwright Chromium/Firefox launch on this WSL host uses libraries extracted int
 
 | Command | Result |
 |---|---|
-| `npm run lint` | pass after Phase 1 edits |
+| `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | pass — 8 files, 25 tests |
-| `npm run build` | pass — `/`, `/privacy`, `/convert/jpeg-to-webp`, sitemap, robots |
-| `CI=1 npm run test:e2e` | 39 passed, 3 failed (brand-link contrast 4.36 < 4.5) |
+| `npm test` | pass — 9 files, 26 tests |
+| `npm run build` | pass — `/`, `/privacy`, `/terms`, six `/convert/[pair]` routes, sitemap, robots |
+| `E2E_PORT=3010 CI=1 npm run test:e2e` | 72 passed on Chromium, Firefox, and mobile Chromium |
 
-Axe on `/` now passes after small brand text uses `#8aacbb` and the privacy link is underlined.
+Axe passes on `/`, `/privacy`, `/terms`, `/convert/jpeg-to-webp`, and `/convert/png-to-jpeg`.
 
 ## Capability matrix
 
@@ -79,20 +79,19 @@ Largest successful synthetic decode was 2048×2048 (4,194,304 pixels). Slowest m
 
 Encoder default quality **0.8** for JPEG and WebP: 0.7–0.85 had similar times; Firefox JPEG size jumped at 0.92.
 
-## Phase 1 slice
+## Phase 2 slice
 
-- `/` is the tool: detect first valid source, recommend the documented target, convert immediately
-- `/convert/jpeg-to-webp` is the only published pair route
-- Other `/convert/[pair]` slugs are real 404s and are absent from `sitemap.xml`
-- `/privacy` discloses browser-local processing without encryption/zero-knowledge claims
-- Queue, retry, reset, object-URL cleanup, individual download, and client ZIP are implemented
-- JPEG background is visible only when JPEG is the target
-- Advanced settings start collapsed
+- `/` remains the tool: detect first valid source, recommend the documented target, convert immediately
+- All six registry pair routes are published, each with unique supporting copy, metadata, and a sitemap entry
+- `/terms` states acceptable use and warranty limits without encryption or unlimited-size claims
+- Identity and non-registry slugs (`/convert/jpeg-to-jpeg`, `/convert/jpeg-to-avif`) are real 404s and stay out of the sitemap
+- JPEG background stays visible on JPEG-target routes and a change reprocesses output
+- Pair routes focus Add images and keep it above the fold at 360×800 and 1366×768
+- Worker boot waits for a ready handshake so conversion does not fetch after load
 
 ## Unresolved gates
 
 1. WebKit capability and privacy proofs
 2. Photographic per-file byte and peak-memory ceilings
-3. Remaining five pair SEO routes (Phase 2)
-4. `/terms`
-5. Node 24 local vs future CI-CD Node 22 documentation mismatch
+3. Netlify preview and exact-artifact promotion (not authorized)
+4. Node 24 local vs future CI-CD Node 22 documentation mismatch

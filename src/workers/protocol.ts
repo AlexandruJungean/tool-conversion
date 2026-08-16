@@ -31,3 +31,9 @@ export type WorkerErr = {
   code: string;
   message: string;
 };
+
+export type WorkerReady = {
+  type: "ready";
+};
+
+export type WorkerToMain = WorkerOk | WorkerErr | WorkerReady;

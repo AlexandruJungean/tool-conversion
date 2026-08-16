@@ -1,24 +1,25 @@
 # Roadmap
 
-## Now — Phase 1 vertical slice
+## Now — Phase 2 local MVP
 
 - [x] Phase 0 Next.js scaffold, typed registry, fixtures, lockfile, and production build
 - [x] Chromium and Firefox capability, privacy, offline, and measurement evidence
 - [x] Conservative pixel/edge/concurrency/timeout ceilings from that evidence
 - [x] Homepage converter with detection-first recommended targets
-- [x] Published `JPEG → WebP` pair route, 404 for unpublished pairs
+- [x] All six registry pair routes, unique copy, `/terms`, and sitemap entries
+- [x] Accessibility, responsive, keyboard, and failure-path coverage on measured browsers
 - [ ] WebKit matrix
 - [ ] Photographic byte and memory ceilings
-- [ ] Remaining published pair routes (Phase 2)
+- [ ] Netlify preview after exact-artifact promotion is verified
 
 ## Phase 2 — hardening
 
-- [ ] Publish the other five registry pair routes, metadata, and sitemap entries
-- [ ] Complete accessibility, responsive, and failure-path coverage
+- [x] Publish the other five registry pair routes, metadata, and sitemap entries
+- [x] Complete accessibility, responsive, and failure-path coverage on Chromium/Firefox/mobile
 - [ ] Deploy a Netlify preview only after exact-artifact promotion is verified
-- [ ] Update docs with evidence; do not mark unimplemented features complete
+- [x] Update docs with evidence; do not mark unimplemented features complete
 
-Phase 2 is not authorized until the user approves it.
+Phase 2 local implementation was authorized. Netlify, CI, DNS, and production remain blocked.
 
 ## Phase 3 — production release
 

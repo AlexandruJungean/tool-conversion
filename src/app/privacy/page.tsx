@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { LegalNav } from "@/components/LegalNav";
 
 export const metadata: Metadata = {
   title: "Privacy",
   description: "How FileFlip processes images in the browser.",
   robots: { index: true, follow: true },
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <h1 className="font-display text-4xl font-semibold text-text">Privacy</h1>
+      <LegalNav />
+      <h1 className="mt-4 font-display text-4xl font-semibold text-text">Privacy</h1>
       <div className="mt-4 space-y-3 text-sm text-text-secondary">
         <p>
           FileFlip converts images in this browser. Source files, derived bytes, filenames,

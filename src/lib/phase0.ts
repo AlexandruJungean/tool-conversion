@@ -54,7 +54,8 @@ export type Phase0Api = {
   convertSerialized: (input: Phase0ConvertInput) => Promise<Phase0SerializedResult>;
   probeAll: () => Promise<ProbeResult[]>;
   readPixel: (bytes: Uint8Array, mime: string, x: number, y: number) => Promise<Phase0Pixel>;
-  preloadWorker: () => void;
+  workerReady: boolean;
+  preloadWorker: () => Promise<void>;
   createObjectUrl: (bytes: Uint8Array, mime: string) => string;
   revokeAll: () => void;
   objectUrlCount: () => number;
@@ -99,6 +100,7 @@ function serialize(result: ConvertResult, objectUrl?: string): Phase0SerializedR
 export function createPhase0Api(): Phase0Api {
   const urls = new ObjectUrlRegistry();
   const worker = new ConversionWorkerClient();
+  let workerReady = false;
 
   const convert = async (input: Phase0ConvertInput): Promise<ConvertResult> => {
     if (input.useWorker) {
@@ -137,8 +139,12 @@ export function createPhase0Api(): Phase0Api {
       bitmap.close();
       return { r: pixel[0] ?? 0, g: pixel[1] ?? 0, b: pixel[2] ?? 0, a: pixel[3] ?? 0 };
     },
-    preloadWorker: () => {
-      worker.start();
+    get workerReady() {
+      return workerReady;
+    },
+    preloadWorker: async () => {
+      await worker.start();
+      workerReady = true;
     },
     createObjectUrl: (bytes, mime) => urls.create(new Blob([toArrayBuffer(bytes)], { type: mime })),
     revokeAll: () => urls.revokeAll(),

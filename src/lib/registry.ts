@@ -80,8 +80,8 @@ export const DEFAULT_HOMEPAGE_TARGET: Record<ImageFormat, ImageFormat> = {
 
 export const DEFAULT_JPEG_BACKGROUND = "#FFFFFF";
 
-/** Phase 1 publishes this pair route only. The homepage still uses the full registry. */
-export const PUBLISHED_PAIR_IDS = ["jpeg-to-webp"] as const satisfies readonly PairId[];
+/** Published pair routes match the full six-row registry. */
+export const PUBLISHED_PAIR_IDS = PAIR_IDS;
 
 export function isPublishedPairId(value: string): value is PairId {
   return (PUBLISHED_PAIR_IDS as readonly string[]).includes(value);

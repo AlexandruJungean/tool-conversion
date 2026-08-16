@@ -8,7 +8,9 @@ export function toBase64(bytes: Uint8Array): string {
 
 export async function waitForPhase0(page: Page): Promise<void> {
   await page.goto("/");
-  await page.waitForFunction(() => window.__FILEFLIP_PHASE0__?.ready === true);
+  await page.waitForFunction(
+    () => window.__FILEFLIP_PHASE0__?.ready === true && window.__FILEFLIP_PHASE0__?.workerReady === true,
+  );
 }
 
 export async function convertInPage(
