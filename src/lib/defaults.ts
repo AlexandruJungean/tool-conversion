@@ -7,3 +7,10 @@ export const ENCODER_DEFAULTS = {
   webpQuality: 0.8,
   jpegBackground: "#FFFFFF",
 } as const;
+
+export function clampQuality(value: number, fallback: number): number {
+  if (!Number.isFinite(value)) {
+    return fallback;
+  }
+  return Math.min(1, Math.max(0.1, value));
+}

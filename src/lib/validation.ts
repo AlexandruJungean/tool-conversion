@@ -67,8 +67,17 @@ export function webpContainerStatus(
   if (bytes.length < declaredLength) {
     return "truncated";
   }
-  if (bytes.length !== declaredLength) {
-    return "malformed";
+  let offset = 12;
+  while (offset + 8 <= declaredLength) {
+    const size = readUint32LE(bytes, offset + 4);
+    const next = offset + 8 + size + (size % 2);
+    if (next <= offset || next > declaredLength) {
+      return "malformed";
+    }
+    if (next > bytes.length) {
+      return "truncated";
+    }
+    offset = next;
   }
   return "ok";
 }
@@ -114,13 +123,15 @@ export function iterateWebpChunks(bytes: Uint8Array): Array<{ type: string; offs
   if (webpContainerStatus(bytes) === "none") {
     return chunks;
   }
+  const declaredLength = readUint32LE(bytes, 4) + 8;
+  const limit = Math.min(bytes.length, declaredLength);
   let offset = 12;
-  while (offset + 8 <= bytes.length) {
+  while (offset + 8 <= limit) {
     const type = ascii(bytes, offset, 4);
     const size = readUint32LE(bytes, offset + 4);
     chunks.push({ type, offset, size });
     const next = offset + 8 + size + (size % 2);
-    if (next <= offset) {
+    if (next <= offset || next > limit) {
       break;
     }
     offset = next;

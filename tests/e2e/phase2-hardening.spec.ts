@@ -99,6 +99,55 @@ test("pair route focuses Add images and keeps it above the fold", async ({ page 
   await expect(page.getByLabel("JPEG background")).toBeVisible();
 });
 
+test("homepage can start a new source after the last file is removed", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#add-images").setInputFiles({
+    name: "a.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(stillJpeg()),
+  });
+  await expect(page.getByText("a.webp")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Remove" }).click();
+  await page.locator("#add-images").setInputFiles({
+    name: "b.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(stillPng()),
+  });
+  await expect(page.getByText("b.webp")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/This batch is JPEG/)).toHaveCount(0);
+});
+
+test("homepage supporting copy sits below the tool", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("home-copy")).toContainText("What FileFlip converts");
+  await expect(page.getByTestId("add-images-zone")).toBeInViewport();
+});
+
+test("reset and remove release previews from the page", async ({ page }) => {
+  await page.goto("/convert/jpeg-to-png");
+  await page.locator("#add-images").setInputFiles({
+    name: "shot.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(stillJpeg()),
+  });
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("img[alt*='shot']")).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("No images yet.")).toBeVisible();
+  await expect(page.locator("img[alt*='shot']")).toHaveCount(0);
+
+  await page.locator("#add-images").setInputFiles({
+    name: "again.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(stillJpeg()),
+  });
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByText("No images yet.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toHaveCount(0);
+});
+
 test("terms page is public and indexable", async ({ page, request }) => {
   const response = await request.get("/terms");
   expect(response.status()).toBe(200);

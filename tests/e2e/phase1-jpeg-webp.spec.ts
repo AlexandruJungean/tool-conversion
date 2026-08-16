@@ -25,6 +25,7 @@ test("pair route starts JPEG → WebP automatically and keeps a mixed PNG as a m
 });
 
 test("identity and non-registry pair routes are real 404s and stay out of the sitemap", async ({
+  page,
   request,
 }) => {
   const published = await request.get("/convert/png-to-jpeg");
@@ -32,6 +33,10 @@ test("identity and non-registry pair routes are real 404s and stay out of the si
 
   const identity = await request.get("/convert/jpeg-to-jpeg");
   expect(identity.status()).toBe(404);
+
+  await page.goto("/convert/jpeg-to-jpeg");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "FileFlip" })).toHaveAttribute("href", "/");
 
   const avif = await request.get("/convert/jpeg-to-avif");
   expect(avif.status()).toBe(404);

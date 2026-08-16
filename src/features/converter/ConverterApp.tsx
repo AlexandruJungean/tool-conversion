@@ -2,9 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import type { ConversionPair } from "@/lib/registry";
+import { collectClipboardFiles } from "@/lib/clipboard";
 import { pairCopy } from "@/lib/pair-copy";
 import { useConverter, type ConverterMode } from "@/features/converter/useConverter";
 import type { ImageFormat } from "@/types/conversion";
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 type Props = {
   mode: ConverterMode;
@@ -23,7 +27,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
 
   useEffect(() => {
     function onPaste(event: ClipboardEvent) {
-      const files = event.clipboardData ? Array.from(event.clipboardData.files) : [];
+      const files = collectClipboardFiles(event.clipboardData);
       if (files.length === 0) {
         return;
       }
@@ -35,6 +39,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
   }, [converter]);
 
   const showJpegBackground = converter.pair?.target === "jpeg";
+  const showQuality = converter.pair?.target === "jpeg" || converter.pair?.target === "webp";
   const heading =
     mode === "pair" && lockedPair
       ? `Convert ${lockedPair.label}`
@@ -70,7 +75,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
           <label className="flex min-w-40 flex-1 flex-col gap-1 text-sm text-text-secondary">
             Target
             <select
-              className="rounded-md border border-white/10 bg-background-deep px-3 py-2 text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className={`rounded-md border border-white/10 bg-background-deep px-3 py-2 text-text ${FOCUS}`}
               value={converter.target ?? lockedPair?.target ?? ""}
               disabled={mode === "pair" || !converter.source}
               aria-label="Conversion target"
@@ -96,29 +101,32 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
                 type="color"
                 value={converter.jpegBackground}
                 onChange={(event) => converter.setJpegBackground(event.target.value.toUpperCase())}
-                className="h-10 w-16 cursor-pointer rounded-md border border-white/10 bg-background-deep"
+                className={`h-10 w-16 cursor-pointer rounded-md border border-white/10 bg-background-deep ${FOCUS}`}
               />
             </label>
           ) : null}
         </div>
 
         <details className="rounded-md border border-white/10 bg-background-deep/60 px-3 py-2 text-sm">
-          <summary className="cursor-pointer font-medium text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          <summary className={`cursor-pointer font-medium text-text ${FOCUS}`}>
             Advanced settings
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <label className="flex flex-col gap-1 text-text-secondary">
-              Quality
-              <input
-                type="number"
-                min={0.1}
-                max={1}
-                step={0.05}
-                value={converter.quality}
-                onChange={(event) => converter.setQuality(Number(event.target.value))}
-                className="rounded-md border border-white/10 bg-background px-3 py-2 text-text"
-              />
-            </label>
+            {showQuality ? (
+              <label className="flex flex-col gap-1 text-text-secondary">
+                Quality
+                <input
+                  type="number"
+                  min={0.1}
+                  max={1}
+                  step={0.05}
+                  value={converter.quality}
+                  onChange={(event) => converter.setQuality(Number(event.target.value))}
+                  onBlur={() => converter.applyQuality()}
+                  className={`rounded-md border border-white/10 bg-background px-3 py-2 text-text ${FOCUS}`}
+                />
+              </label>
+            ) : null}
             <label className="flex flex-col gap-1 text-text-secondary">
               Max width
               <input
@@ -128,7 +136,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
                 value={converter.maxWidth}
                 onChange={(event) => converter.setMaxWidth(event.target.value)}
                 onBlur={() => converter.applyDimensions()}
-                className="rounded-md border border-white/10 bg-background px-3 py-2 text-text"
+                className={`rounded-md border border-white/10 bg-background px-3 py-2 text-text ${FOCUS}`}
               />
             </label>
             <label className="flex flex-col gap-1 text-text-secondary">
@@ -140,14 +148,23 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
                 value={converter.maxHeight}
                 onChange={(event) => converter.setMaxHeight(event.target.value)}
                 onBlur={() => converter.applyDimensions()}
-                className="rounded-md border border-white/10 bg-background px-3 py-2 text-text"
+                className={`rounded-md border border-white/10 bg-background px-3 py-2 text-text ${FOCUS}`}
               />
             </label>
           </div>
+          <label className="mt-3 flex items-center gap-2 text-text-secondary">
+            <input
+              type="checkbox"
+              checked={converter.lockAspect}
+              onChange={(event) => converter.setLockAspect(event.target.checked)}
+              className={FOCUS}
+            />
+            Lock aspect ratio
+          </label>
           <button
             type="button"
             onClick={() => converter.resetDefaults()}
-            className="mt-3 text-sm text-brand-light underline-offset-2 hover:underline"
+            className={`mt-3 text-sm text-brand-light underline-offset-2 hover:underline ${FOCUS}`}
           >
             Reset to recommended defaults
           </button>
@@ -224,17 +241,25 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
                   <a
                     href={item.downloadUrl}
                     download={item.downloadName}
-                    className="text-brand-light underline-offset-2 hover:underline"
+                    className={`text-brand-light underline-offset-2 hover:underline ${FOCUS}`}
                   >
                     Download
                   </a>
                 ) : null}
                 {item.status === "error" && item.error?.code !== "source-mismatch" ? (
-                  <button type="button" onClick={() => converter.retryItem(item.id)} className="text-text-secondary">
+                  <button
+                    type="button"
+                    onClick={() => converter.retryItem(item.id)}
+                    className={`text-text-secondary ${FOCUS}`}
+                  >
                     Retry
                   </button>
                 ) : null}
-                <button type="button" onClick={() => converter.removeItem(item.id)} className="text-text-muted">
+                <button
+                  type="button"
+                  onClick={() => converter.removeItem(item.id)}
+                  className={`text-text-muted ${FOCUS}`}
+                >
                   Remove
                 </button>
               </li>
@@ -247,22 +272,62 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
             type="button"
             onClick={() => converter.downloadZip()}
             disabled={converter.doneCount === 0}
-            className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-background-deep transition-colors hover:bg-brand-light disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className={`rounded-md bg-brand px-4 py-2 text-sm font-semibold text-background-deep transition-colors hover:bg-brand-light disabled:opacity-40 ${FOCUS}`}
           >
             Download ZIP
           </button>
           <button
             type="button"
             onClick={() => converter.reset()}
-            className="rounded-md border border-white/10 px-4 py-2 text-sm text-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className={`rounded-md border border-white/10 px-4 py-2 text-sm text-text-secondary ${FOCUS}`}
           >
             Reset
           </button>
         </div>
       </section>
 
-      {mode === "pair" && lockedPair ? <PairSupportingCopy pair={lockedPair} /> : null}
+      {mode === "pair" && lockedPair ? <PairSupportingCopy pair={lockedPair} /> : <HomeSupportingCopy />}
     </main>
+  );
+}
+
+function HomeSupportingCopy() {
+  return (
+    <section data-testid="home-copy" className="space-y-4 text-sm text-text-secondary">
+      <h2 className="font-display text-xl font-medium text-text">What FileFlip converts</h2>
+      <p>
+        The homepage detects the first valid still JPEG, PNG, or WebP and starts the
+        documented target: JPEG → WebP, PNG → WebP, or WebP → PNG. You can change the
+        target without opening settings. Same-format conversion, AVIF, SVG, and animation
+        are rejected locally.
+      </p>
+      <div>
+        <h3 className="font-medium text-text">Limitation</h3>
+        <p className="mt-1">
+          Output is browser Canvas encoding, not a lossless restore. The measured longest
+          edge is 2048 px. Files never leave this browser after the page assets load.
+        </p>
+      </div>
+      <div>
+        <h2 className="font-display text-xl font-medium text-text">Questions</h2>
+        <dl className="mt-3 space-y-3">
+          <div>
+            <dt className="font-medium text-text">Are files uploaded?</dt>
+            <dd className="mt-1">
+              No. Conversion runs in this browser. There is no account, upload endpoint, or
+              remote codec.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-text">Where are the other pair pages?</dt>
+            <dd className="mt-1">
+              Each published pair has its own route under /convert, for example JPEG → PNG
+              and WebP → JPEG. Identity pairs return 404.
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
   );
 }
 

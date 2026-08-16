@@ -5,7 +5,8 @@ import {
   animatedWebpStub,
   apng,
   avifStub,
-  corruptWebpLength,
+  webpChunkOverflow,
+  withTrailingPadding,
   jpegWithOrientation,
   stillJpeg,
   stillPng,
@@ -95,9 +96,13 @@ describe("input inspection", () => {
       ok: false,
       error: { code: "truncated-input" },
     });
-    expect(inspectBytes(corruptWebpLength(stillWebpStub()), { filename: "a.webp" })).toMatchObject({
+    expect(inspectBytes(webpChunkOverflow(), { filename: "a.webp" })).toMatchObject({
       ok: false,
       error: { code: "malformed-input" },
+    });
+    expect(inspectBytes(withTrailingPadding(stillWebpStub()), { filename: "a.webp" })).toMatchObject({
+      ok: true,
+      format: "webp",
     });
     expect(inspectBytes(new Uint8Array(), { filename: "empty.jpg" })).toMatchObject({
       ok: false,

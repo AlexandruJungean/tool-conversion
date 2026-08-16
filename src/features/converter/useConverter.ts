@@ -5,7 +5,7 @@ import { probeAllPairs } from "@/lib/capability";
 import { toArrayBuffer } from "@/lib/bytes";
 import { PROPOSED_CEILINGS } from "@/lib/ceilings";
 import { convertImage } from "@/lib/convert";
-import { ENCODER_DEFAULTS } from "@/lib/defaults";
+import { clampQuality, ENCODER_DEFAULTS } from "@/lib/defaults";
 import { LimitPool } from "@/lib/limit-pool";
 import { ObjectUrlRegistry } from "@/lib/object-urls";
 import {
@@ -16,7 +16,7 @@ import {
   targetsFor,
   type ConversionPair,
 } from "@/lib/registry";
-import { acceptAttribute, outputFilename, zipFilename } from "@/lib/names";
+import { acceptAttribute, outputFilename, uniqueOutputName, zipFilename } from "@/lib/names";
 import { fail, gateBatchTotals, inspectBytes, sourceMismatchError } from "@/lib/validation";
 import { ConversionWorkerClient } from "@/lib/worker-client";
 import { createZip } from "@/lib/zip";
@@ -55,6 +55,7 @@ type ConverterState = {
   quality: number;
   maxWidth: string;
   maxHeight: string;
+  lockAspect: boolean;
   pairDisabled: boolean;
   pairDisableReason?: string;
   failedPairs: Partial<Record<PairId, string>>;
@@ -68,6 +69,7 @@ const INITIAL: ConverterState = {
   quality: ENCODER_DEFAULTS.webpQuality,
   maxWidth: "",
   maxHeight: "",
+  lockAspect: true,
   pairDisabled: false,
   failedPairs: {},
 };
@@ -152,8 +154,9 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
       quality: state.quality,
       maxWidth: parseDimension(state.maxWidth),
       maxHeight: parseDimension(state.maxHeight),
+      lockAspect: state.lockAspect,
     }),
-    [state.jpegBackground, state.quality, state.maxWidth, state.maxHeight],
+    [state.jpegBackground, state.quality, state.maxWidth, state.maxHeight, state.lockAspect],
   );
 
   const disposeItemUrls = useCallback(
@@ -245,6 +248,11 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
               return { ...entry, status: "error", error: result.error, result: undefined };
             }
             const previewUrl = urls.create(result.blob);
+            const taken = new Set(
+              current.items
+                .filter((other) => other.id !== entry.id && other.downloadName)
+                .map((other) => other.downloadName as string),
+            );
             return {
               ...entry,
               status: "done",
@@ -252,7 +260,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
               result,
               previewUrl,
               downloadUrl: previewUrl,
-              downloadName: outputFilename(entry.filename, result.extension),
+              downloadName: uniqueOutputName(outputFilename(entry.filename, result.extension), taken),
             };
           }),
         }));
@@ -461,16 +469,19 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     [options, pair, reconvertMatching],
   );
 
-  const setQuality = useCallback(
-    (quality: number) => {
-      const nextOptions = { ...options, quality };
-      setState((current) => ({ ...current, quality }));
-      if (pair) {
-        reconvertMatching(pair, nextOptions);
-      }
-    },
-    [options, pair, reconvertMatching],
-  );
+  const setQuality = useCallback((quality: number) => {
+    setState((current) => ({ ...current, quality }));
+  }, []);
+
+  const applyQuality = useCallback(() => {
+    const fallback = pair?.target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality;
+    const quality = clampQuality(state.quality, fallback);
+    const nextOptions = { ...options, quality };
+    setState((current) => ({ ...current, quality }));
+    if (pair) {
+      reconvertMatching(pair, nextOptions);
+    }
+  }, [options, pair, reconvertMatching, state.quality]);
 
   const setMaxWidth = useCallback((maxWidth: string) => {
     setState((current) => ({ ...current, maxWidth }));
@@ -486,6 +497,17 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     }
   }, [options, pair, reconvertMatching]);
 
+  const setLockAspect = useCallback(
+    (lockAspect: boolean) => {
+      const nextOptions = { ...options, lockAspect };
+      setState((current) => ({ ...current, lockAspect }));
+      if (pair && (state.maxWidth || state.maxHeight)) {
+        reconvertMatching(pair, nextOptions);
+      }
+    },
+    [options, pair, reconvertMatching, state.maxHeight, state.maxWidth],
+  );
+
   const resetDefaults = useCallback(() => {
     const quality = pair?.target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality;
     const nextOptions = {
@@ -493,6 +515,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
       quality,
       maxWidth: undefined,
       maxHeight: undefined,
+      lockAspect: true,
     };
     setState((current) => ({
       ...current,
@@ -500,6 +523,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
       quality,
       maxWidth: "",
       maxHeight: "",
+      lockAspect: true,
     }));
     if (pair) {
       reconvertMatching(pair, nextOptions);
@@ -517,10 +541,27 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
           }
           batchPixels.current = Math.max(0, batchPixels.current - itemPixels(item));
         }
-        return { ...current, items: current.items.filter((entry) => entry.id !== id) };
+        const remaining = current.items.filter((entry) => entry.id !== id);
+        if (!lockedPair) {
+          const hasBatchSource = remaining.some(
+            (entry) =>
+              entry.sourceFormat === current.source && entry.error?.code !== "source-mismatch",
+          );
+          if (!hasBatchSource) {
+            return {
+              ...current,
+              items: remaining,
+              source: null,
+              target: null,
+              pairDisabled: false,
+              pairDisableReason: undefined,
+            };
+          }
+        }
+        return { ...current, items: remaining };
       });
     },
-    [disposeItemUrls],
+    [disposeItemUrls, lockedPair],
   );
 
   const retryItem = useCallback(
@@ -562,10 +603,14 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     if (!pair) {
       return;
     }
+    const taken = new Set<string>();
     const entries = state.items
       .filter((item) => item.status === "done" && item.result)
       .map((item) => ({
-        name: item.downloadName ?? outputFilename(item.filename, item.result!.extension),
+        name: uniqueOutputName(
+          item.downloadName ?? outputFilename(item.filename, item.result!.extension),
+          taken,
+        ),
         bytes: item.result!.bytes,
       }));
     if (entries.length === 0) {
@@ -578,7 +623,6 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     anchor.href = url;
     anchor.download = zipFilename(pair);
     anchor.click();
-    queueMicrotask(() => urls.revoke(url));
   }, [pair, state.items, urls]);
 
   useEffect(() => {
@@ -639,9 +683,11 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     setTarget,
     setJpegBackground,
     setQuality,
+    applyQuality,
     setMaxWidth,
     setMaxHeight,
     applyDimensions,
+    setLockAspect,
     resetDefaults,
     removeItem,
     retryItem,

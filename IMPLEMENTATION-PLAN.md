@@ -2,7 +2,8 @@
 
 **Repository:** `tool-conversion`
 **Production domain:** `https://convert.alexjungean.com`
-**Status:** approved planning scaffold; implementation not started
+**Status:** Phase 3 product is implemented and live; this file remains the
+approved scope contract, not a “not started” checklist.
 **Last updated:** 2026-08-16
 
 ## 1. Product decision

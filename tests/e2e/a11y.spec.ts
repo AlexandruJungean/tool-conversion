@@ -1,7 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/privacy", "/terms", "/convert/jpeg-to-webp", "/convert/png-to-jpeg"];
+const ROUTES = [
+  "/",
+  "/privacy",
+  "/terms",
+  "/convert/jpeg-to-png",
+  "/convert/jpeg-to-webp",
+  "/convert/png-to-jpeg",
+  "/convert/png-to-webp",
+  "/convert/webp-to-jpeg",
+  "/convert/webp-to-png",
+  "/convert/jpeg-to-jpeg",
+];
 
 for (const path of ROUTES) {
   test(`${path} has no serious accessibility violations`, async ({ page }) => {

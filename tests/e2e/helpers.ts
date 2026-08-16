@@ -117,7 +117,12 @@ export function isSameOrigin(url: string, origin: string): boolean {
 }
 
 export function assertNoSensitivePayload(request: Request, markers: string[]): void {
-  const haystack = `${request.url()} ${request.headers()["content-type"] ?? ""}`;
+  const haystack = [
+    request.url(),
+    request.headers()["content-type"] ?? "",
+    request.headers()["referer"] ?? "",
+    request.postData() ?? "",
+  ].join(" ");
   for (const marker of markers) {
     expect(haystack, `request leaked marker ${marker}`).not.toContain(marker);
   }

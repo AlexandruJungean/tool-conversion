@@ -63,6 +63,7 @@ export type ConvertOptions = {
   quality?: number;
   maxWidth?: number;
   maxHeight?: number;
+  lockAspect?: boolean;
 };
 
 export type ConvertSuccess = {

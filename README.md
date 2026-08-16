@@ -1,12 +1,12 @@
 # FileFlip — Conversion Tool
 
-A planned browser-first image converter whose registry-driven routes will be
-published only after their release gates pass.
+A browser-first still-image converter. The six registry pairs are published.
 
-**Planned URL:** <https://convert.alexjungean.com>
+**Production URL:** <https://convert.alexjungean.com>
 **Local WSL path:** `~/projects/tool-conversion`
 **GitHub:** `git@github.com:AlexandruJungean/tool-conversion.git`
-**Status:** Phase 1 vertical slice. `/` is the converter; the only published pair route is `/convert/jpeg-to-webp`. WebKit and the other pair routes are not done.
+**Status:** Phase 3 is live. WebKit measurement, Search Console, photographic
+byte/memory ceilings, and GitHub workflows remain open.
 
 > Convert images without giving up your files.
 
@@ -42,9 +42,9 @@ measurement requirements are normative in `docs/PRODUCT-SPEC.md`,
 
 ## Current authorization gate
 
-Only Phase 0 scaffold, registry, synthetic-fixture, capability, privacy-proof,
-and resource-measurement work is authorized by `START-PROMPT.md`. Phase 1 MVP
-implementation must wait for recorded Phase 0 evidence and separate user approval.
+Phase 0–3 product work is in the tree and production is live. Do not add GitHub
+workflows, Search Console changes, or new paid services without explicit approval.
+`START-PROMPT.md` is the historical Phase 0 prompt, not the current gate.
 
 ## Read before implementation
 

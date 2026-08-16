@@ -31,6 +31,7 @@ export async function generateMetadata({
       title: `Convert ${pair.label}`,
       description: pairCopy(pair.id).metaDescription,
       url: `/convert/${pair.id}`,
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "FileFlip" }],
     },
   };
 }

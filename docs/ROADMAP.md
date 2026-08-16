@@ -30,4 +30,5 @@ uploads, analytics, and telemetry are prohibitions—not future checklist items.
 - [x] Benchmark encoder defaults, concurrency, and resource ceilings on Chromium/Firefox.
 - [x] Prove above-fold access, zero-extra-click pair conversion, target
   switching, JPEG background behavior, mobile, and keyboard-reachable Add images.
+- [x] Automated keyboard reachability for Add images, target, Download, and Remove
 - [ ] WebKit and a full manual keyboard review

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outputFilename, zipFilename } from "@/lib/names";
+import { outputFilename, uniqueOutputName, zipFilename } from "@/lib/names";
 import { getPair } from "@/lib/registry";
 
 describe("output names", () => {
@@ -10,5 +10,12 @@ describe("output names", () => {
 
   it("names ZIP archives from the registry pair", () => {
     expect(zipFilename(getPair("jpeg-to-webp"))).toBe("fileflip-jpeg-to-webp.zip");
+  });
+
+  it("disambiguates duplicate output names", () => {
+    const taken = new Set<string>();
+    expect(uniqueOutputName("photo.webp", taken)).toBe("photo.webp");
+    expect(uniqueOutputName("photo.webp", taken)).toBe("photo-2.webp");
+    expect(uniqueOutputName("photo.webp", taken)).toBe("photo-3.webp");
   });
 });

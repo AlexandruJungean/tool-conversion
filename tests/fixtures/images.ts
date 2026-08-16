@@ -220,3 +220,20 @@ export function corruptWebpLength(bytes: Uint8Array): Uint8Array {
   copy[7] = 0;
   return copy;
 }
+
+/** RIFF size is large enough for a chunk header, but the chunk claims more bytes than the container. */
+export function webpChunkOverflow(): Uint8Array {
+  const header = stillWebpHeader(12);
+  const chunk = concat([
+    new TextEncoder().encode("VP8 "),
+    u32le(1000),
+    new Uint8Array(4),
+  ]);
+  return concat([header, chunk]);
+}
+
+export function withTrailingPadding(bytes: Uint8Array, extra = 6): Uint8Array {
+  const padded = new Uint8Array(bytes.length + extra);
+  padded.set(bytes);
+  return padded;
+}

@@ -30,6 +30,18 @@ export const metadata: Metadata = {
     template: `%s · ${PRODUCT_NAME}`,
   },
   description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    siteName: PRODUCT_NAME,
+    title: PRODUCT_NAME,
+    description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+    url: SITE_URL,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "FileFlip" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

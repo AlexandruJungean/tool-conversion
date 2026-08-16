@@ -1,5 +1,8 @@
 # Prompt for a dedicated implementation conversation
 
+**Note:** Phase 0–3 already shipped. Treat this file as the historical Phase 0
+prompt. Do not re-scaffold or unpublish the live pair routes.
+
 Copy everything below the separator into a new Cursor conversation opened from
 `~/projects/tool-conversion`.
 

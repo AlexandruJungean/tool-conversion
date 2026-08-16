@@ -2,9 +2,9 @@
 
 ## Status: do not activate yet
 
-This runbook applies when the FileFlip implementation begins. Do not create the
-workflow files yet: the repository has no Next.js source scaffold,
-`package.json`, lockfile, test configuration, or automated tests.
+The Next.js app, lockfile, and local test scripts exist. Production is live via
+exact-artifact upload. Do not create workflow files or connect Git-triggered
+Netlify builds until the maintainer authorizes Stage B.
 
 The anonymous image-conversion MVP will be browser-local. Future CI/CD must
 prove that boundary and must not activate analytics, telemetry, third-party

@@ -94,6 +94,13 @@ if (robots.response.status !== 200 || !robots.body.includes("sitemap.xml")) {
   fail("robots.txt missing or incomplete");
 }
 
+for (const asset of ["/icon.png", "/og.png", "/apple-touch-icon.png", "/llms.txt"]) {
+  const { response } = await get(asset);
+  if (response.status !== 200) {
+    fail(`${asset} returned ${response.status}`);
+  }
+}
+
 if (process.exitCode) {
   process.exit(process.exitCode);
 }

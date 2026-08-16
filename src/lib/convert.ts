@@ -86,17 +86,27 @@ function scaledSize(
   height: number,
   maxWidth?: number,
   maxHeight?: number,
+  lockAspect = true,
 ): { width: number; height: number } {
   let nextWidth = width;
   let nextHeight = height;
-  const widthScale = maxWidth && maxWidth > 0 ? maxWidth / nextWidth : 1;
-  const heightScale = maxHeight && maxHeight > 0 ? maxHeight / nextHeight : 1;
-  const scale = Math.min(1, widthScale, heightScale);
-  if (scale < 1) {
-    nextWidth = Math.max(1, Math.round(nextWidth * scale));
-    nextHeight = Math.max(1, Math.round(nextHeight * scale));
+  if (lockAspect) {
+    const widthScale = maxWidth && maxWidth > 0 ? maxWidth / nextWidth : 1;
+    const heightScale = maxHeight && maxHeight > 0 ? maxHeight / nextHeight : 1;
+    const scale = Math.min(1, widthScale, heightScale);
+    if (scale < 1) {
+      nextWidth = Math.max(1, Math.round(nextWidth * scale));
+      nextHeight = Math.max(1, Math.round(nextHeight * scale));
+    }
+    return { width: nextWidth, height: nextHeight };
   }
-  return { width: nextWidth, height: nextHeight };
+  if (maxWidth && maxWidth > 0 && nextWidth > maxWidth) {
+    nextWidth = Math.round(maxWidth);
+  }
+  if (maxHeight && maxHeight > 0 && nextHeight > maxHeight) {
+    nextHeight = Math.round(maxHeight);
+  }
+  return { width: Math.max(1, nextWidth), height: Math.max(1, nextHeight) };
 }
 
 type DecodedBitmap = {
@@ -192,6 +202,7 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     sourceHeight,
     request.options?.maxWidth,
     request.options?.maxHeight,
+    request.options?.lockAspect !== false,
   );
 
   let canvas: AnyCanvas;
