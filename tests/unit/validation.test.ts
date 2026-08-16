@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectBytes, inspectPair } from "@/lib/validation";
+import { inspectBytes, inspectPair, sourceMismatchError } from "@/lib/validation";
 import {
   alphaPng,
   animatedWebpStub,
@@ -112,6 +112,10 @@ describe("input inspection", () => {
     expect(inspectPair("jpeg", "avif" as typeof import("@/types/conversion").IMAGE_FORMATS[number])).toMatchObject({
       code: "unregistered-pair",
     });
+  });
+
+  it("describes mixed-source batch mismatches", () => {
+    expect(sourceMismatchError("jpeg", "png")).toMatchObject({ code: "source-mismatch" });
   });
 
   it("keeps EXIF JPEGs inspectable as still JPEG", () => {

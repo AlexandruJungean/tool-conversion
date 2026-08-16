@@ -1,5 +1,5 @@
-import { Phase0Harness } from "@/components/Phase0Harness";
+import { ConverterApp } from "@/features/converter/ConverterApp";
 
 export default function HomePage() {
-  return <Phase0Harness />;
+  return <ConverterApp mode="home" />;
 }

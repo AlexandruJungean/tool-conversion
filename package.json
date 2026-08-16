@@ -1,7 +1,7 @@
 {
   "name": "fileflip",
   "private": true,
-  "description": "Browser-local image converter. Phase 0 foundation only.",
+  "description": "Browser-local image converter. Phase 1 vertical: JPEG → WebP.",
   "engines": {
     "node": ">=22"
   },

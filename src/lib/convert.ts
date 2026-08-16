@@ -1,5 +1,5 @@
 import { toArrayBuffer } from "@/lib/bytes";
-import { UNMEASURED_CEILINGS } from "@/lib/ceilings";
+import { PROPOSED_CEILINGS } from "@/lib/ceilings";
 import { ENCODER_DEFAULTS } from "@/lib/defaults";
 import { readJpegOrientation } from "@/lib/exif";
 import { DEFAULT_JPEG_BACKGROUND, FORMATS, getPair } from "@/lib/registry";
@@ -107,7 +107,7 @@ export async function convertImage(request: ConvertRequest): Promise<ConvertResu
     return { ok: false, error: pairError };
   }
 
-  const ceilings = request.ceilings ?? UNMEASURED_CEILINGS;
+  const ceilings = request.ceilings ?? PROPOSED_CEILINGS;
   const inspected = inspectBytes(
     request.bytes,
     { mime: request.mime, filename: request.filename },

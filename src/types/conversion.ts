@@ -34,7 +34,9 @@ export type RejectionCode =
   | "over-longest-edge"
   | "over-batch-bytes"
   | "over-batch-pixels"
-  | "timeout";
+  | "timeout"
+  | "source-mismatch"
+  | "cancelled";
 
 export type ConversionError = {
   code: RejectionCode;

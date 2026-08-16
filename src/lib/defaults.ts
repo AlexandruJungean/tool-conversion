@@ -1,12 +1,7 @@
 /**
- * Encoder defaults. Numeric values are replaced after Phase 0 measurement.
- * Until then they are labeled unapproved and used only for the local harness.
+ * Encoder defaults from Phase 0 quality samples on Chromium 151 / Firefox 153.
+ * 0.7–0.85 had similar encode times; Firefox JPEG size jumped at 0.92.
  */
-export const UNAPPROVED_ENCODER_DEFAULTS = {
-  jpegQuality: 0.8,
-  webpQuality: 0.8,
-} as const;
-
 export const ENCODER_DEFAULTS = {
   jpegQuality: 0.8,
   webpQuality: 0.8,

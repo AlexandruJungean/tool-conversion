@@ -1,49 +1,27 @@
 # Roadmap
 
-## Now — Phase 0 foundation
+## Now — Phase 1 vertical slice
 
-- [x] Private GitHub repository `AlexandruJungean/tool-conversion`
-- [x] WSL folder `~/projects/tool-conversion`
-- [x] SSH `origin`
-- [x] Product, architecture, security, branding, SEO, testing, and deployment plans
-- [x] Dedicated `START-PROMPT.md`
-- [x] Phase 0 Next.js application scaffold and typed registry
-- [x] Local lint, typecheck, Vitest, lockfile, and production build
-- [ ] Playwright browser/OS libraries on this WSL host
-- [ ] Browser capability matrix, resource ceilings, and privacy/offline evidence
+- [x] Phase 0 Next.js scaffold, typed registry, fixtures, lockfile, and production build
+- [x] Chromium and Firefox capability, privacy, offline, and measurement evidence
+- [x] Conservative pixel/edge/concurrency/timeout ceilings from that evidence
+- [x] Homepage converter with detection-first recommended targets
+- [x] Published `JPEG → WebP` pair route, 404 for unpublished pairs
+- [ ] WebKit matrix
+- [ ] Photographic byte and memory ceilings
+- [ ] Remaining published pair routes (Phase 2)
 
-## Next — finish Phase 0 only
+## Phase 2 — hardening
 
-- [x] Scaffold local tooling without workflows, CI, deploys, or remote resources.
-- [x] Implement exactly `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`,
-      `PNG → WebP`, `WebP → JPEG`, and `WebP → PNG` in one typed registry.
-- [x] Add synthetic fixtures for signatures, MIME/extensions, malformed/truncated
-      inputs, orientation/metadata, alpha/JPEG flattening, animation, AVIF/SVG,
-      unsupported pairs, and object URL cleanup.
-- [ ] Record decode/encode capability results across the approved browser/device matrix.
-- [ ] Measure and propose conservative per-file, pixel, edge, batch, concurrency,
-      timeout, and memory ceilings.
-- [ ] Prove same-origin-only loading, zero processing requests, and offline
-      processing for all six pairs after bundled assets/codecs load.
-- [ ] Re-run `npm run test:e2e` after OS libraries are installed, update evidence,
-      and stop for explicit Phase 1 approval.
+- [ ] Publish the other five registry pair routes, metadata, and sitemap entries
+- [ ] Complete accessibility, responsive, and failure-path coverage
+- [ ] Deploy a Netlify preview only after exact-artifact promotion is verified
+- [ ] Update docs with evidence; do not mark unimplemented features complete
 
-## Phase 1 — blocked pending approval
+Phase 2 is not authorized until the user approves it.
 
-- [ ] Build registry-driven source/target choices and batch conversion.
-- [ ] Preserve visual orientation and strip metadata by default.
-- [ ] Preserve PNG/WebP alpha and flatten JPEG onto preselected default white or
-      the user's chosen background.
-- [ ] Generate only implemented registry pair routes, metadata, and sitemap entries.
-- [ ] Enforce measured ceilings, runtime capability gates, and complete cleanup.
+## Phase 3 — production release
 
-Phase 1 is not authorized until every Phase 0 gate passes and the user approves it.
-
-## Release — future, gated
-
-- [ ] Netlify preview validated
-- [ ] Required automated checks pass
-- [ ] Security/privacy claims verified
 - [ ] Production services provisioned with approval
 - [ ] `convert.alexjungean.com` DNS and TLS verified
 - [ ] Search Console/sitemap configured for indexable routes
@@ -53,14 +31,12 @@ Phase 1 is not authorized until every Phase 0 gate passes and the user approves 
 AVIF, SVG, animation, identity pairs, non-registry pairs, PDF/DOCX, audio/video,
 HEIC, TIFF, ICO, accounts, payments, API access, server jobs, remote codecs,
 uploads, analytics, and telemetry are prohibitions—not future checklist items.
-They remain unavailable unless a separate product/security proposal, browser
-evidence, and explicit approval establish a new release scope. In particular,
-AVIF stays unpublished until a future compatibility matrix is separately approved.
 
 ## Interaction-efficiency gates
 
 - [x] Document detection-first and pair-route quick paths.
 - [x] Define registry-valid recommended homepage targets.
-- [ ] Benchmark encoder defaults, concurrency, and resource ceilings.
-- [ ] Prove above-fold access, zero-extra-click pair conversion, target
-  switching, JPEG background behavior, mobile, and keyboard flow.
+- [x] Benchmark encoder defaults, concurrency, and resource ceilings on Chromium/Firefox.
+- [x] Prove above-fold access, zero-extra-click pair conversion, target
+  switching, JPEG background behavior, mobile, and keyboard-reachable Add images.
+- [ ] WebKit and a full manual keyboard review

@@ -1,6 +1,6 @@
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/5 bg-background-deep px-4 py-6">
+    <footer data-testid="site-footer" className="border-t border-white/5 bg-background-deep px-4 py-6">
       <p className="text-xs text-text-muted">
         Developed by{" "}
         <a

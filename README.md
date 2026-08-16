@@ -6,7 +6,7 @@ published only after their release gates pass.
 **Planned URL:** <https://convert.alexjungean.com>
 **Local WSL path:** `~/projects/tool-conversion`
 **GitHub:** `git@github.com:AlexandruJungean/tool-conversion.git`
-**Status:** Phase 0 local scaffold exists; browser capability and resource-ceiling evidence are still blocked. Application MVP is not started.
+**Status:** Phase 1 vertical slice. `/` is the converter; the only published pair route is `/convert/jpeg-to-webp`. WebKit and the other pair routes are not done.
 
 > Convert images without giving up your files.
 

@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How FileFlip processes images in the browser.",
+  robots: { index: true, follow: true },
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+      <h1 className="font-display text-4xl font-semibold text-text">Privacy</h1>
+      <div className="mt-4 space-y-3 text-sm text-text-secondary">
+        <p>
+          FileFlip converts images in this browser. Source files, derived bytes, filenames,
+          previews, and file-linked dimensions stay in local memory for the current page
+          session.
+        </p>
+        <p>
+          Tool routes do not upload files, do not send analytics or telemetry, and do not
+          load third-party scripts or remote codecs. After the page and bundled same-origin
+          assets load, conversion does not need the network.
+        </p>
+        <p>
+          This page does not claim encryption, zero-knowledge processing, or protection
+          against a compromised device, browser extension, or the person who receives a
+          downloaded file.
+        </p>
+      </div>
+    </main>
+  );
+}

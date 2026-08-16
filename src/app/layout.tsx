@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Phase0Boot } from "@/components/Phase0Boot";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PRODUCT_NAME, SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -24,15 +25,18 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${PRODUCT_NAME} · Phase 0`,
-  description: "Local browser image-conversion harness. Files are not uploaded.",
-  robots: { index: false, follow: false },
+  title: {
+    default: PRODUCT_NAME,
+    template: `%s · ${PRODUCT_NAME}`,
+  },
+  description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${clashDisplay.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        <Phase0Boot />
         {children}
         <SiteFooter />
       </body>

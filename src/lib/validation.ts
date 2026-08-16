@@ -301,6 +301,13 @@ export function inspectBytes(
   };
 }
 
+export function sourceMismatchError(batchSource: ImageFormat, fileFormat: ImageFormat): ConversionError {
+  return fail(
+    "source-mismatch",
+    `This batch is ${FORMATS[batchSource].label}. This ${FORMATS[fileFormat].label} file stays listed and is not converted.`,
+  );
+}
+
 export function inspectPair(
   source: ImageFormat,
   target: ImageFormat,

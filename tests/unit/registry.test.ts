@@ -6,6 +6,7 @@ import {
   PAIR_BY_ID,
   findPair,
   recommendedPair,
+  publishedPairs,
   targetsFor,
 } from "@/lib/registry";
 import { PAIR_IDS } from "@/types/conversion";
@@ -49,4 +50,9 @@ describe("typed conversion registry", () => {
     expect(targetsFor("png")).toEqual(["jpeg", "webp"]);
     expect(targetsFor("webp")).toEqual(["jpeg", "png"]);
   });
+
+  it("publishes only the Phase 1 JPEG → WebP pair route", () => {
+    expect(publishedPairs().map((pair) => pair.id)).toEqual(["jpeg-to-webp"]);
+  });
 });
+

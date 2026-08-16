@@ -7,7 +7,7 @@ import type {
   RejectionCode,
   ResourceCeilings,
 } from "@/types/conversion";
-import type { WorkerConvertRequest, WorkerErr, WorkerOk } from "@/workers/convert.worker";
+import type { WorkerConvertRequest, WorkerErr, WorkerOk } from "@/workers/protocol";
 
 const REJECTION_CODES: readonly RejectionCode[] = [
   "unsupported-format",
@@ -31,6 +31,8 @@ const REJECTION_CODES: readonly RejectionCode[] = [
   "over-batch-bytes",
   "over-batch-pixels",
   "timeout",
+  "source-mismatch",
+  "cancelled",
 ];
 
 function asRejectionCode(code: string): RejectionCode {
@@ -53,9 +55,13 @@ export class ConversionWorkerClient {
     if (this.worker) {
       return;
     }
-    this.worker = new Worker(new URL("../workers/convert.worker.ts", import.meta.url), {
-      type: "module",
-    });
+    try {
+      this.worker = new Worker(new URL("../workers/convert.worker.ts", import.meta.url), {
+        type: "module",
+      });
+    } catch {
+      return;
+    }
     this.worker.onmessage = (event: MessageEvent<WorkerOk | WorkerErr>) => {
       const message = event.data;
       const waiter = this.pending.get(message.requestId);
