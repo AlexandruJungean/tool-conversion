@@ -1,4 +1,4 @@
-Self-hosted fonts for FileFlip.
+Self-hosted fonts for File Conversion.
 
 Clash Display (weights 500 Medium, 600 Semibold)
   Source: Fontshare / Indian Type Foundry complete desktop+web package

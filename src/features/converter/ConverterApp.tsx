@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { ConversionPair } from "@/lib/registry";
 import { collectClipboardFiles } from "@/lib/clipboard";
+import { PRODUCT_NAME } from "@/lib/env";
 import { pairCopy } from "@/lib/pair-copy";
 import { useConverter, type ConverterMode } from "@/features/converter/useConverter";
 import type { ImageFormat } from "@/types/conversion";
@@ -46,10 +47,27 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
       : "Convert images without giving up your files";
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4.5rem)] w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
       <header className="space-y-2">
-        <p className="text-sm font-semibold text-brand-light">FileFlip</p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-text">{heading}</h1>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          {mode === "home" ? (
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+              {PRODUCT_NAME}
+            </h1>
+          ) : (
+            <p className="font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+              {PRODUCT_NAME}
+            </p>
+          )}
+          <p className="text-sm font-semibold text-brand">by Alex Jungean</p>
+        </div>
+        {mode === "pair" && lockedPair ? (
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+            {heading}
+          </h1>
+        ) : (
+          <p className="mt-2 max-w-2xl text-text-secondary">{heading}</p>
+        )}
         <p className="max-w-2xl text-sm text-text-secondary">
           Files stay in this browser. Nothing is uploaded. Choose still JPEG, PNG, or WebP
           images to convert locally.{" "}
@@ -294,7 +312,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
 function HomeSupportingCopy() {
   return (
     <section data-testid="home-copy" className="space-y-4 text-sm text-text-secondary">
-      <h2 className="font-display text-xl font-medium text-text">What FileFlip converts</h2>
+      <h2 className="font-display text-xl font-medium text-text">What File Conversion converts</h2>
       <p>
         The homepage detects the first valid still JPEG, PNG, or WebP and starts the
         documented target: JPEG → WebP, PNG → WebP, or WebP → PNG. You can change the

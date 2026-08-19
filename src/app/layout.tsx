@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Phase0Boot } from "@/components/Phase0Boot";
 import { SiteFooter } from "@/components/SiteFooter";
-import { PRODUCT_NAME, SITE_URL } from "@/lib/env";
+import { SiteHeader } from "@/components/SiteHeader";
+import { AUTHOR_NAME, AUTHOR_URL, PRODUCT_NAME, SITE_TITLE, SITE_URL } from "@/lib/env";
 import "./globals.css";
 
 const clashDisplay = localFont({
@@ -26,21 +27,35 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: PRODUCT_NAME,
-    template: `%s · ${PRODUCT_NAME}`,
+    default: SITE_TITLE,
+    template: `%s - ${PRODUCT_NAME}`,
   },
   description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+  applicationName: PRODUCT_NAME,
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
   icons: {
-    icon: "/icon.png",
-    apple: "/apple-touch-icon.png",
+    icon: [{ url: "/favicon.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "256x256" }],
   },
   openGraph: {
     type: "website",
     siteName: PRODUCT_NAME,
-    title: PRODUCT_NAME,
+    title: SITE_TITLE,
     description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
     url: SITE_URL,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "FileFlip" }],
+    locale: "en_US",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: "Convert still JPEG, PNG, and WebP images in this browser. Files are not uploaded.",
+    images: ["/og.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
@@ -49,7 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${clashDisplay.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <Phase0Boot />
-        {children}
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>
     </html>

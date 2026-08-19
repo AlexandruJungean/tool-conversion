@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ConverterApp } from "@/features/converter/ConverterApp";
+import { PRODUCT_NAME } from "@/lib/env";
 import { pairCopy } from "@/lib/pair-copy";
 import { getPair, isPublishedPairId, publishedPairs } from "@/lib/registry";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
       title: `Convert ${pair.label}`,
       description: pairCopy(pair.id).metaDescription,
       url: `/convert/${pair.id}`,
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "FileFlip" }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: PRODUCT_NAME }],
     },
   };
 }

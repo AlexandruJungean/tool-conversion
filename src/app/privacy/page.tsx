@@ -3,7 +3,7 @@ import { LegalNav } from "@/components/LegalNav";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "How FileFlip processes images in the browser.",
+  description: "How File Conversion processes images in the browser.",
   robots: { index: true, follow: true },
   alternates: { canonical: "/privacy" },
 };
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <h1 className="mt-4 font-display text-4xl font-semibold text-text">Privacy</h1>
       <div className="mt-4 space-y-3 text-sm text-text-secondary">
         <p>
-          FileFlip converts images in this browser. Source files, derived bytes, filenames,
+          File Conversion converts images in this browser. Source files, derived bytes, filenames,
           previews, and file-linked dimensions stay in local memory for the current page
           session.
         </p>

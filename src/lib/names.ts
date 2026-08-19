@@ -8,7 +8,7 @@ export function outputFilename(inputName: string, extension: string): string {
 }
 
 export function zipFilename(pair: ConversionPair): string {
-  return `fileflip-${pair.source}-to-${pair.target}.zip`;
+  return `file-conversion-${pair.source}-to-${pair.target}.zip`;
 }
 
 export function uniqueOutputName(name: string, taken: Set<string>): string {

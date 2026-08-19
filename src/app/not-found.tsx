@@ -6,7 +6,7 @@ export default function NotFound() {
       <LegalNav />
       <h1 className="mt-4 font-display text-4xl font-semibold text-text">Page not found</h1>
       <p className="text-sm text-text-secondary">
-        That conversion pair is not published. FileFlip only offers the six approved
+        That conversion pair is not published. File Conversion only offers the six approved
         still-image pairs, and only implemented routes are available.
       </p>
     </main>

@@ -129,7 +129,7 @@ test("homepage can start a new source after the last file is removed", async ({ 
 
 test("homepage supporting copy sits below the tool", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("home-copy")).toContainText("What FileFlip converts");
+  await expect(page.getByTestId("home-copy")).toContainText("What File Conversion converts");
   await expect(page.getByTestId("add-images-zone")).toBeInViewport();
 });
 

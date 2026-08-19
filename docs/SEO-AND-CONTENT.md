@@ -20,7 +20,7 @@ Avoid duplicating portfolio case-study copy on the tool.
 
 ## Required metadata
 
-- Unique title and description matching implemented behavior.
+- Unique title `File Conversion - Tool - by Alexandru Jungean` and a description matching implemented behavior.
 - Canonical URL on indexable pages.
 - Open Graph image and metadata that contain no user data.
 - `robots.ts`, `sitemap.ts`, and JSON-LD only where schema claims are accurate.

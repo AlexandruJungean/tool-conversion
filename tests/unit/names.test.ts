@@ -9,7 +9,7 @@ describe("output names", () => {
   });
 
   it("names ZIP archives from the registry pair", () => {
-    expect(zipFilename(getPair("jpeg-to-webp"))).toBe("fileflip-jpeg-to-webp.zip");
+    expect(zipFilename(getPair("jpeg-to-webp"))).toBe("file-conversion-jpeg-to-webp.zip");
   });
 
   it("disambiguates duplicate output names", () => {

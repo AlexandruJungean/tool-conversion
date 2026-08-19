@@ -8,7 +8,7 @@ Copy everything below the separator into a new Cursor conversation opened from
 
 ---
 
-You are implementing **FileFlip (Conversion Tool)** in the private repository
+You are implementing **File Conversion** in the private repository
 `tool-conversion`, located at `~/projects/tool-conversion` in Ubuntu/WSL.
 
 Goal: Complete **Phase 0 only**: scaffold the local application and establish

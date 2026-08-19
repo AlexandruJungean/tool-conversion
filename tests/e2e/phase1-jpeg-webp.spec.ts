@@ -36,7 +36,10 @@ test("identity and non-registry pair routes are real 404s and stay out of the si
 
   await page.goto("/convert/jpeg-to-jpeg");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "FileFlip" })).toHaveAttribute("href", "/");
+  await expect(page.locator("header").getByRole("link", { name: "File Conversion" })).toHaveAttribute(
+    "href",
+    "/",
+  );
 
   const avif = await request.get("/convert/jpeg-to-avif");
   expect(avif.status()).toBe(404);

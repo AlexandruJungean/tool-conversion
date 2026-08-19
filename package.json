@@ -1,5 +1,5 @@
 {
-  "name": "fileflip",
+  "name": "file-conversion",
   "private": true,
   "description": "Browser-local still-image converter for six JPEG, PNG, and WebP pairs.",
   "engines": {

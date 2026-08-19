@@ -1,6 +1,6 @@
-# FileFlip
+# File Conversion
 
-FileFlip converts still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
+File Conversion converts still JPEG, PNG, and WebP images in the browser. Files are not uploaded.
 
 Published conversions:
 

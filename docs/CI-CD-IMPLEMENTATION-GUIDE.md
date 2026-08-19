@@ -327,7 +327,7 @@ Never include values.
 |------|-----------|-------|
 | `GITHUB_TOKEN` | GitHub-provided | Read-only CI; narrowly expanded only if release metadata is created |
 | `NETLIFY_AUTH_TOKEN` | GitHub `production` secret | Deploy this Netlify site only |
-| `NETLIFY_SITE_ID` | GitHub `production` variable/secret | FileFlip site identifier |
+| `NETLIFY_SITE_ID` | GitHub `production` variable/secret | File Conversion site identifier |
 
 Do not provision unused Supabase, R2, upload, or server-conversion credentials.
 Canonical URL and supported-format configuration are not secrets.
