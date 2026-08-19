@@ -59,7 +59,7 @@ export function ConverterApp({ mode, pair: lockedPair }: Props) {
               {PRODUCT_NAME}
             </p>
           )}
-          <p className="text-sm font-semibold text-brand">by Alex Jungean</p>
+          <p className="text-sm font-semibold text-brand-light">by Alex Jungean</p>
         </div>
         {mode === "pair" && lockedPair ? (
           <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
