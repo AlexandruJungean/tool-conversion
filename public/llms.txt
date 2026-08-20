@@ -11,6 +11,6 @@ Published conversions:
 - /convert/webp-to-jpeg
 - /convert/webp-to-png
 
-Also public: / /privacy /terms
+Also public: / /privacy /terms /cookies /legal /acceptable-use /copyright /disclaimer /accessibility /licenses /security
 
 Identity conversions, AVIF, SVG, and animation are not offered.

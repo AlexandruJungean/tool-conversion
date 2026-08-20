@@ -7,6 +7,11 @@ describe("SiteFooter", () => {
     render(<SiteFooter />);
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveTextContent("Developed by Alexandru Jungean");
+    expect(screen.getByTestId("site-footer-attribution")).toHaveTextContent(
+      "Developed by Alexandru Jungean",
+    );
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Legal notice" })).toHaveAttribute("href", "/legal");
 
     const link = screen.getByRole("link", { name: "Alexandru Jungean" });
     expect(link).toHaveAttribute("href", "https://alexjungean.com");

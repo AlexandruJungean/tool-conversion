@@ -165,6 +165,8 @@ test("terms page is public and indexable", async ({ page, request }) => {
 
   await page.goto("/terms");
   await expect(page.getByRole("heading", { name: "Terms" })).toBeVisible();
-  await expect(page.getByText(/provided as is/i)).toBeVisible();
-  await expect(page.locator("footer")).toHaveText("Developed by Alexandru Jungean");
+  await expect(page.locator("article")).toContainText(/provided as is/i);
+  await expect(page.getByTestId("site-footer-attribution")).toHaveText(
+    "Developed by Alexandru Jungean",
+  );
 });

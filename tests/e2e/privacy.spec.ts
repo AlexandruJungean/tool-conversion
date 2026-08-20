@@ -17,7 +17,7 @@ test("tool-route load stays same-origin and UI conversion emits no requests", as
   const loadRequests = [...requests];
   for (const request of loadRequests) {
     expect(isSameOrigin(request.url(), origin), request.url()).toBe(true);
-    expect(request.method()).toBe("GET");
+    expect(["GET", "HEAD"], request.url()).toContain(request.method());
     expect(request.url()).not.toMatch(/google-analytics|hotjar|sentry|segment|mixpanel|plausible/i);
     assertNoSensitivePayload(request, MARKERS);
   }

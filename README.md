@@ -27,6 +27,10 @@ Normative detail lives in [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md). In sho
   JPEG flattens onto `#FFFFFF` or a user-chosen background.
 - Animation, SVG, AVIF, identity conversions, and every other pair are rejected.
 
+Public legal documents live at `/privacy`, `/terms`, `/cookies`, `/legal`,
+`/acceptable-use`, `/copyright`, `/disclaimer`, `/accessibility`, `/licenses`,
+and `/security`.
+
 Do not add GitHub workflows, Search Console changes, or paid services without
 explicit approval. Remaining production gates are in
 [`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md).

@@ -50,6 +50,9 @@ test("identity and non-registry pair routes are real 404s and stay out of the si
   expect(body).toContain("/convert/jpeg-to-webp");
   expect(body).toContain("/convert/png-to-jpeg");
   expect(body).toContain("/terms");
+  expect(body).toContain("/privacy");
+  expect(body).toContain("/cookies");
+  expect(body).toContain("/legal");
   expect(body).not.toContain("/convert/jpeg-to-jpeg");
   expect(body).not.toContain("/convert/jpeg-to-avif");
 });
@@ -58,7 +61,9 @@ test("privacy, terms, and pair pages include the footer contract", async ({ page
   for (const path of ["/privacy", "/terms", "/convert/jpeg-to-webp"]) {
     await page.goto(path);
     const footer = page.locator("footer");
-    await expect(footer).toHaveText("Developed by Alexandru Jungean");
+    await expect(footer.getByTestId("site-footer-attribution")).toHaveText(
+      "Developed by Alexandru Jungean",
+    );
     await expect(footer.getByRole("link", { name: "Alexandru Jungean" })).toHaveAttribute(
       "href",
       "https://alexjungean.com",

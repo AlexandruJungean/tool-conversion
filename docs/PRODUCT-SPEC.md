@@ -108,8 +108,16 @@ preview/download. A browser encoder fallback to another format is an error.
 
 - `/` — converter with source and target selectors
 - `/convert/[pair]` — implemented conversion pages generated from the registry
-- `/privacy` — client-side processing disclosure
-- `/terms` — acceptable use and warranty limitations
+- `/privacy` — privacy policy (local files vs hosting connection data)
+- `/terms` — terms of use, liability, and governing law
+- `/cookies` — cookie and storage disclosure (no first-party cookies)
+- `/legal` — service-provider identification
+- `/acceptable-use` — permitted and prohibited use
+- `/copyright` — site IP and user-file ownership
+- `/disclaimer` — warranty and output limitations
+- `/accessibility` — WCAG 2.2 AA basics statement
+- `/licenses` — third-party font and software notices
+- `/security` — vulnerability disclosure
 
 ## Completion criteria
 

@@ -8,11 +8,11 @@ canonical URLs, and Search Console. Avoid duplicating portfolio case-study copy.
 ## Indexing
 
 Index only implemented, tested registry pairs from
-[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md). Each pair page needs unique explanatory
-copy, examples, limitations, and FAQ—not template-spun filler. Use canonical
-URLs and include only those pairs in the sitemap. Identity pairs and every
-non-registry pair return 404 and stay out of metadata and sitemap. AVIF and SVG
-remain unpublished.
+[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md), plus the published legal documents listed
+there. Each pair page needs unique explanatory copy, examples, limitations, and
+FAQ—not template-spun filler. Use canonical URLs and include only those pairs
+and legal routes in the sitemap. Identity pairs and every non-registry pair
+return 404 and stay out of metadata and sitemap. AVIF and SVG remain unpublished.
 
 ## Required metadata
 

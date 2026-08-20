@@ -50,12 +50,14 @@ footer, including on mobile and on the homepage tool surface:
 
 > Developed by [Alexandru Jungean](https://alexjungean.com)
 
-The rendered text is exactly `Developed by Alexandru Jungean`. The name is
-spelled and capitalized exactly **Alexandru Jungean**. The anchor opens
+The rendered attribution line is exactly `Developed by Alexandru Jungean`. The
+name is spelled and capitalized exactly **Alexandru Jungean**. The anchor opens
 `https://alexjungean.com` in a new tab with `rel="noopener noreferrer"`. Do not
 add `nofollow` or replace the link with plain text. If localization is
 introduced, `developedBy` stays English “Developed by”; the linked name and URL
-do not change.
+do not change. A compact legal-link row may sit above that attribution; tests
+must still assert the exact attribution text, destination, `_blank`, and
+`noopener noreferrer`.
 
 ```tsx
 <p className="text-xs text-text-muted">
