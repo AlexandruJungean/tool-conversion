@@ -1,32 +1,30 @@
 # Product specification
 
-## Product
-
 **Name:** File Conversion
 **Category:** Conversion Tool
 **Domain:** `https://convert.alexjungean.com`
 
-The released product will be a browser-first image converter with reliable,
-registry-governed routes.
-
-## User promise
+Browser-first image converter with registry-governed routes.
 
 > Convert images without giving up your files.
 
 Copy must describe only behavior that is implemented and tested. Never invent
-traffic, user counts, testimonials, security certifications, file limits, or guarantees.
+traffic, user counts, testimonials, security certifications, file limits, or
+guarantees.
 
-## Primary users
+Implement independently. Similar products may establish the category; their
+code, brand, copy, and interface are not sources.
 
-- A visitor who needs the core task immediately without creating an account.
-- A small business owner or developer who values a clean, understandable workflow.
-- A mobile visitor who must complete the task without a desktop-only control.
+## Users
 
-## Required MVP behavior
+- A visitor who needs the core task immediately without an account.
+- A small business owner or developer who wants a clean, understandable workflow.
+- A mobile visitor who must finish without a desktop-only control.
 
-1. Accept batches only within the measured and approved Phase 0 ceilings.
-2. Convert in-browser using exactly `JPEG → PNG`, `JPEG → WebP`,
-   `PNG → JPEG`, `PNG → WebP`, `WebP → JPEG`, and `WebP → PNG`.
+## Required behavior
+
+1. Accept batches only within the measured resource ceilings.
+2. Convert in-browser using exactly the six registry pairs below.
 3. Select files after choosing, or locally detecting, a supported source; offer
    only registered non-identity targets.
 4. Apply compatible quality/dimension settings while preserving aspect ratio by default.
@@ -38,9 +36,12 @@ traffic, user counts, testimonials, security certifications, file limits, or gua
    background selector initialized to white (`#FFFFFF`); flatten transparency
    onto that selected opaque color.
 
-## Normative format and pair registry
+Interaction, defaults, and states: [`UX-AND-INTERACTION.md`](UX-AND-INTERACTION.md).
 
-The pair registry has exactly six directed rows:
+## Pair registry
+
+Exactly six directed rows. Identity conversions and every other pair are invalid
+and must not appear in UI, routes, metadata, sitemap, or tests as supported.
 
 - `JPEG → PNG`
 - `JPEG → WebP`
@@ -49,16 +50,11 @@ The pair registry has exactly six directed rows:
 - `WebP → JPEG`
 - `WebP → PNG`
 
-Identity conversions and every other pair are invalid and must not appear in UI,
-routes, metadata, sitemap, or tests as supported behavior.
-
-- **JPEG:** canonical MIME `image/jpeg`; accepted case-insensitive extensions
-  `.jpg` and `.jpeg`; bytes must begin `FF D8 FF`; output extension `.jpg`.
-- **PNG:** canonical MIME `image/png`; accepted extension `.png`; bytes must
-  begin `89 50 4E 47 0D 0A 1A 0A`; output extension `.png`.
-- **WebP:** canonical MIME `image/webp`; accepted extension `.webp`; bytes must
-  have `RIFF` at offsets 0–3 and `WEBP` at offsets 8–11, with a structurally
-  valid container length; output extension `.webp`.
+| Format | Canonical MIME | Accepted extensions | Signature | Output extension |
+|---|---|---|---|---|
+| JPEG | `image/jpeg` | `.jpg`, `.jpeg` (case-insensitive) | begins `FF D8 FF` | `.jpg` |
+| PNG | `image/png` | `.png` | begins `89 50 4E 47 0D 0A 1A 0A` | `.png` |
+| WebP | `image/webp` | `.webp` | `RIFF` at 0–3 and `WEBP` at 8–11, valid container length | `.webp` |
 
 The byte signature and successful full decode are authoritative. A declared
 `File.type`, when present, must equal the canonical MIME. A filename extension,
@@ -102,16 +98,16 @@ preview/download. A browser encoder fallback to another format is an error.
 
 - The homepage is the tool; do not bury it below a generic marketing hero.
 - One dominant action per state.
-- Explain privacy at the point where users select sensitive data/files.
+- Explain privacy at the point where users select files.
 - Preserve unaffected batch items through recoverable errors; release source and
   derived references on removal, reset, cancellation, and unmount.
 - Show exact, actionable errors instead of generic “Something went wrong.”
-- Do not require login for the MVP primary workflow.
+- Do not require login for the primary workflow.
 
-## Required routes
+## Routes
 
 - `/` — converter with source and target selectors
-- `/convert/[pair]` — implemented conversion pages generated from a typed registry
+- `/convert/[pair]` — implemented conversion pages generated from the registry
 - `/privacy` — client-side processing disclosure
 - `/terms` — acceptable use and warranty limitations
 
@@ -128,33 +124,13 @@ preview/download. A browser encoder fallback to another format is an error.
 - Runtime probes verify source decode and target encode with matching output
   MIME/signature before a pair is enabled; failure produces a local message
   without server or alternate-format fallback.
-- Exact resource ceilings for per-file bytes, decoded pixels, longest edge,
-  batch totals, concurrency, timeout, and peak memory are measured in Phase 0,
-  documented, enforced, and tested at both sides of each boundary.
+- Resource ceilings for per-file bytes, decoded pixels, longest edge, batch
+  totals, concurrency, timeout, and peak memory are measured, documented,
+  enforced, and tested at both sides of each boundary.
 - Object URLs are revoked after replacement/removal/download cleanup, reset,
   and unmount without breaking active previews/downloads; workers and retained
   buffers are released on reset/cancellation.
 - Unsupported pair routes produce a 404 and are absent from the sitemap.
-- The primary workflow is usable by keyboard and on a narrow viewport.
-
-## First-page efficiency contract
-
-Pair-page quick path: **drop/pick matching images → automatic conversion →
-download**. Homepage quick path: **drop/pick same-source images → local
-detection → recommended target → automatic conversion**.
-
-The default homepage mapping is:
-
-| Detected source | Default target |
-|---|---|
-| JPEG | WebP |
-| PNG | WebP |
-| WebP | PNG |
-
-The compact target selector remains visible so the user can change it
-without opening settings. JPEG background is also visible whenever JPEG is
-the target. Quality and resize controls live in collapsed **Advanced
-settings** and use only benchmark-approved values.
-
-Remote URL imports are outside this browser-local MVP. Clipboard image files
-are acceptable only when they pass the same signature/decode gates.
+- The primary workflow is usable by keyboard and on a narrow viewport (WCAG 2.2 AA basics).
+- Every public page includes the footer in [`BRANDING-AND-DESIGN-SYSTEM.md`](BRANDING-AND-DESIGN-SYSTEM.md).
+- No secrets, generated output, user files, or local environment values are committed.

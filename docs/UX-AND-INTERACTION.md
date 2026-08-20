@@ -1,9 +1,5 @@
 # UX and interaction contract
 
-**Status:** normative for Phase 1; Phase 0 must calibrate encoder defaults
-
-## Objective
-
 Pair route: **drop/pick images → automatic fixed-pair conversion → download**.
 Homepage: **drop/pick same-source images → local detection → recommended target
 → automatic conversion**. No marketing or settings gate precedes input.
@@ -51,7 +47,7 @@ because flattening changes visible semantics.
 
 **Advanced settings** is closed initially:
 
-- target-specific quality using Phase 0-approved numeric defaults;
+- target-specific quality using measured numeric defaults;
 - maximum width/height, aspect locked initially;
 - Reset to recommended defaults.
 
@@ -71,7 +67,7 @@ capability failure disables only the affected registry pair.
 Source/target controls remain compact on mobile; selected target is always
 announced. Pair routes focus Add images. Tool interaction remains available while
 bounded workers process. Same-origin codecs load lazily/at idle. Limits,
-concurrency, and timeouts come from Phase 0 measurements.
+concurrency, and timeouts come from the measured ceilings.
 
 ## Release acceptance
 

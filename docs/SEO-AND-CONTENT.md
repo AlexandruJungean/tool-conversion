@@ -1,22 +1,18 @@
 # SEO and content
 
-## Domain
+**Domain:** `https://convert.alexjungean.com`
 
-`https://convert.alexjungean.com`
+Treat the subdomain as its own search property: unique content, sitemap,
+canonical URLs, and Search Console. Avoid duplicating portfolio case-study copy.
 
-A subdomain does not inherently damage `alexjungean.com`. Treat it as its own
-search property: unique content, sitemap, canonical URLs, and Search Console setup.
-Avoid duplicating portfolio case-study copy on the tool.
+## Indexing
 
-## Indexing plan
-
-- Create pages only for implemented, tested rows from the exact registry:
-  `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`,
-  `WebP → JPEG`, and `WebP → PNG`.
-- Each page needs unique explanatory copy, examples, limitations, and FAQ—not template-spun filler.
-- Use canonical URLs and include only indexable implemented pairs in the sitemap.
-- Identity pairs and every non-registry pair return 404 and remain absent from
-  metadata and sitemap. AVIF and SVG remain unpublished.
+Index only implemented, tested registry pairs from
+[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md). Each pair page needs unique explanatory
+copy, examples, limitations, and FAQ—not template-spun filler. Use canonical
+URLs and include only those pairs in the sitemap. Identity pairs and every
+non-registry pair return 404 and stay out of metadata and sitemap. AVIF and SVG
+remain unpublished.
 
 ## Required metadata
 
@@ -37,7 +33,7 @@ Avoid duplicating portfolio case-study copy on the tool.
 - Cross-link to `alexjungean.com` through the required footer and, when useful, a
   clearly labeled suite/about link.
 
-## Tool-first content hierarchy
+## Hierarchy
 
 `/` and every indexable pair route display the working drop/picker in the
 first viewport. Pair-specific explanations and FAQ follow the functional

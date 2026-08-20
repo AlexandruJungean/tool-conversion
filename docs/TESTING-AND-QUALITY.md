@@ -2,19 +2,17 @@
 
 ## Required scripts
 
-```json
-{
-  "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "build": "next build"
-  }
-}
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e
+npm run test:a11y
+npm run build
+npm run smoke
 ```
 
-Install current stable tools through npm; the snippet defines command names, not versions.
+Install current stable tools through npm. `typecheck` covers the app and `scripts/`.
 
 ## Test pyramid
 
@@ -26,6 +24,9 @@ Install current stable tools through npm; the snippet defines command names, not
   metadata stripping, alpha preserve/flatten behavior, ZIP, cancellation, and object URLs.
 - E2E: all six pairs, mixed failures, generated route/404 behavior, offline
   operation, network interception, accessibility, mobile, and resource boundaries.
+
+Product acceptance criteria are in [`PRODUCT-SPEC.md`](PRODUCT-SPEC.md).
+First-page cases are in [`UX-AND-INTERACTION.md`](UX-AND-INTERACTION.md).
 
 ## Synthetic fixture contract
 
@@ -47,40 +48,27 @@ Required fixture families:
   conflicts as negative cases.
 - Malformed headers/chunks, inconsistent container lengths, and files truncated
   at representative decode stages.
-- APNG `acTL`, animated WebP `ANIM`/`ANMF`, AVIF-brand, SVG/XML, identity pair,
+- APNG `acTL`, animated WebP (`ANIM`/`ANMF`), AVIF-brand, SVG/XML, identity pair,
   and unrelated pair cases, all with rejection/404 expectations.
 - Output checks for target MIME, exact signature/extension, non-empty content,
   dimensions, and no silent encoder fallback.
 - At-limit and over-limit byte, decoded-pixel, longest-edge, aggregate-batch,
-  concurrency, timeout, and memory scenarios after Phase 0 establishes exact values.
+  concurrency, timeout, and memory scenarios against the documented ceilings.
 
 Tests must compare visual results with explicit tolerances appropriate to lossy
 JPEG/WebP; they must not claim byte-for-byte or lossless equivalence.
 
-## Phase 0 measurement gate
+## Resource and capability measurement
 
-Before Phase 1, measure per-file encoded bytes, decoded pixel area, longest edge,
-aggregate batch bytes/pixels, safe concurrency, processing timeout, and peak
-memory on the approved browser/device matrix. Record exact browser/OS versions,
+Ceilings for per-file encoded bytes, decoded pixel area, longest edge, aggregate
+batch bytes/pixels, concurrency, processing timeout, and peak memory come from
+browser/device measurement, not invention. Record exact browser/OS versions,
 fixture IDs, commands, results, failure thresholds, and the safety margin used
-for each proposed ceiling. No fixed capacity claim or batch count is valid before approval.
+for each ceiling. No new capacity claim is valid before that evidence.
 
 Each pair also requires a runtime synthetic-fixture probe that proves source
 full decode and requested target encode with matching output MIME/signature.
 Failure must disable the pair without a server or alternate-format fallback.
-
-## Product acceptance cases
-
-- Converter UI, published routes, metadata, sitemap, and tests exactly match the
-  six approved registry rows.
-- Pixel dimensions and selected quality behave consistently for batch outputs.
-- MIME/signature/extension, full decode, still-image, metadata/orientation,
-  alpha/JPEG background, malformed/truncated input, capability, and measured
-  resource rules pass.
-- Source/derived bytes, filenames, file-linked dimensions, previews, and
-  fingerprints remain local.
-- Unsupported pair routes produce a 404 and are absent from the sitemap.
-- The primary workflow is usable by keyboard and on a narrow viewport.
 
 ## Network and offline tests
 
@@ -96,26 +84,12 @@ Failure must disable the pair without a server or alternate-format fallback.
 
 ## Cross-project release checks
 
-- Chromium, Firefox, and WebKit coverage for browser-dependent features.
+- Chromium and Firefox on every change; WebKit when the host has its system libraries (`E2E_WEBKIT=1`).
 - Mobile viewport and keyboard-only workflow.
 - Automated accessibility scan plus manual focus/order review.
 - No unexpected console errors, hydration errors, or failed network calls.
-- A clean local production build succeeds. Netlify preview remains a future gate
-  and must consume the exact locally tested artifact without rebuilding.
+- A clean local production build succeeds. Preview and production must consume
+  that exact locally tested artifact without rebuilding.
 - Security headers and indexing directives match route sensitivity.
 - Footer link contract passes.
-
-## First-page efficiency acceptance suite
-
-- The drop/picker is usable above the fold at 360×800 and 1366×768.
-- On each pair route, adding valid files starts the fixed conversion with zero
-  extra clicks.
-- On `/`, local detection applies the documented recommended target and starts
-  conversion; the target remains keyboard-changeable.
-- A source mismatch stays in the list with an actionable error and never
-  expands the six-row registry.
-- JPEG background is visible before/while JPEG conversion and a change
-  invalidates/reprocesses output.
-- Advanced controls are closed initially and use benchmark-approved defaults.
 - Pasted URLs trigger no network fetch; clipboard files use normal validation.
-- Unsupported pair routes remain real 404 responses.

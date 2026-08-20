@@ -45,10 +45,36 @@ the relevant control. Never use fear-based privacy copy.
 
 ## Footer
 
-The exact, non-optional implementation is defined in
-[FOOTER-REQUIREMENT.md](FOOTER-REQUIREMENT.md).
+Every public page must render this visible attribution in the shared root-layout
+footer, including on mobile and on the homepage tool surface:
 
-## Progressive disclosure and visual hierarchy
+> Developed by [Alexandru Jungean](https://alexjungean.com)
+
+The rendered text is exactly `Developed by Alexandru Jungean`. The name is
+spelled and capitalized exactly **Alexandru Jungean**. The anchor opens
+`https://alexjungean.com` in a new tab with `rel="noopener noreferrer"`. Do not
+add `nofollow` or replace the link with plain text. If localization is
+introduced, `developedBy` stays English “Developed by”; the linked name and URL
+do not change.
+
+```tsx
+<p className="text-xs text-text-muted">
+  Developed by{" "}
+  <a
+    href="https://alexjungean.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="transition-colors hover:text-text"
+  >
+    Alexandru Jungean
+  </a>
+</p>
+```
+
+Component and end-to-end tests must assert the exact text, destination,
+`_blank`, and `noopener noreferrer`.
+
+## Progressive disclosure
 
 File input, detected source, and target are the first visual group. Keep the
 compact target selector visible; it is not an advanced control. Show JPEG

@@ -10,29 +10,14 @@ Protect against:
 - object URL, worker, buffer, and listener leaks;
 - misleading privacy/security claims.
 
-The future application will not protect a user from a compromised device,
-malicious browser extension, or recipient screenshots.
+The product does not protect a user from a compromised device, a malicious
+browser extension, or recipient screenshots.
 
-## Product-specific controls
+Format, pair, orientation, alpha, and rejection rules are in
+[`PRODUCT-SPEC.md`](PRODUCT-SPEC.md). Lifecycle and worker bounds are in
+[`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-- Process only `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`,
-  `WebP → JPEG`, and `WebP → PNG`. Identity, AVIF, SVG, animation, and every
-  other pair are rejected.
-- Require matching canonical MIME when declared, matching accepted extension
-  when present, valid byte signature/container structure, successful full
-  decode, still-image state, and measured resource limits.
-- Reject SVG without decode or DOM injection. AVIF remains unpublished unless a
-  separate future browser matrix and product/security review are approved.
-- Apply EXIF orientation to pixels before encode; copy no EXIF/XMP/IPTC/GPS,
-  comments, thumbnails, or other source metadata.
-- Preserve alpha for PNG/WebP output. For JPEG, composite onto the explicit
-  background selected before conversion, initialized to white (`#FFFFFF`).
-- Verify output MIME and byte signature. Treat silent encoder fallback as failure.
-- Use bounded worker concurrency and release object URLs, workers, buffers,
-  ImageBitmaps, timers, and listeners according to `ARCHITECTURE.md`.
-- Unsupported pair routes return a real 404 and remain absent from sitemap/metadata.
-
-## Absolute browser-local boundary
+## Browser-local boundary
 
 On `/` and `/convert/[pair]`, source and derived bytes, filenames, dimensions
 tied to files, previews, and payload fingerprints must remain in browser memory.
@@ -61,8 +46,4 @@ feature may not weaken these routes without a separate threat model and approval
 - Cleanup tests prove no live object URL or worker remains after remove, reset,
   cancellation, completed-download cleanup, or unmount.
 
-## Release gate
-
-Do not publish pair routes or privacy/security claims until Phase 0 records the
-browser capability matrix and measured resource ceilings and the full suite
-provides evidence for every statement above.
+Do not weaken privacy/security claims, or add a pair route, without that evidence.
