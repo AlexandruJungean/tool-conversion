@@ -8,7 +8,7 @@ workflows, commits, or pushes for a release unless explicitly authorized.
 | Environment | URL |
 |---|---|
 | Local artifact | `http://127.0.0.1:3000` after `npm run build && npm start` |
-| Preview | `https://6a81cd2b2db1afeeaafa3d46--fileflip-convert.netlify.app` |
+| Preview | `https://6a876a99fdec148cc90ea6ac--fileflip-convert.netlify.app` |
 | Production | `https://convert.alexjungean.com` |
 
 ## Exact artifact

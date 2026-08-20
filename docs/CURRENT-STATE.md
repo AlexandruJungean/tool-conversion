@@ -2,8 +2,7 @@
 
 **Date:** 2026-08-20
 **Stage:** Phase 3 production is live on the convert subdomain
-**Next action:** Redeploy the local `out/` artifact; then Search Console,
-WebKit matrix, and GitHub workflows remain open
+**Next action:** Search Console, WebKit matrix, and GitHub workflows remain open
 
 | Item | Status |
 |---|---|
@@ -13,7 +12,7 @@ WebKit matrix, and GitHub workflows remain open
 | Netlify site | `fileflip-convert` (`5ac74448-67e1-46b4-ac05-3b53aa1cdb8f`) |
 | Production URL | `https://convert.alexjungean.com` |
 | Default Netlify URL | `https://fileflip-convert.netlify.app` |
-| Published deploy | `6a81cd2b2db1afeeaafa3d46` (exact local `out/`, no Netlify rebuild) |
+| Published deploy | `6a876a99fdec148cc90ea6ac` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
 | Supabase / R2 | not provisioned |
 
@@ -23,8 +22,8 @@ No GitHub workflow, commit, or push was performed for the production cut.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a81cd2b2db1afeeaafa3d46--fileflip-convert.netlify.app` |
-| Restore of that deploy ID | published 2026-08-16T14:49:00Z |
+| Draft smoke | pass — `https://6a876a99fdec148cc90ea6ac--fileflip-convert.netlify.app` |
+| Restore of that deploy ID | published 2026-08-20T20:59:52Z |
 | `https://convert.alexjungean.com` smoke | pass |
 | `https://fileflip-convert.netlify.app` smoke | pass |
 | HTTP → HTTPS | 301 to `https://convert.alexjungean.com/` |
@@ -49,14 +48,13 @@ Smoke is HTTP-only: no script execution and no file upload.
 - Byte and estimated peak-memory ceilings derived from the 2048×2048 decode
 - Detection-first homepage, pair-route quick path, keyboard reachability for
   Add images, target, Download, and Remove
+- Full legal document set published and smoked on production
 
 ## Open gates
 
-1. Production still serves deploy `6a81cd2b2db1afeeaafa3d46` — rebuild and restore exact `out/`
-2. Search Console for `convert.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
-3. WebKit capability, privacy proofs, and a full manual keyboard review (`E2E_WEBKIT=1` is opt-in; WSL is missing WebKit system libraries)
-4. Node 24 local vs documented Netlify Node 22 (static artifact; no server runtime)
-5. GitHub workflows — not authorized; playbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md)
+1. Search Console for `convert.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
+2. WebKit capability, privacy proofs, and a full manual keyboard review (`E2E_WEBKIT=1` is opt-in; WSL is missing WebKit system libraries)
+3. GitHub workflows — not authorized; playbook is in [`DEPLOYMENT.md`](DEPLOYMENT.md)
 
 AVIF, SVG, animation, identity pairs, non-registry pairs, PDF/DOCX, audio/video,
 HEIC, TIFF, ICO, accounts, payments, API access, server jobs, remote codecs,
