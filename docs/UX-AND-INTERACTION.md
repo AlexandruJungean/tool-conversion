@@ -7,18 +7,20 @@ Homepage: **drop/pick same-source images → local detection → recommended tar
 ## First viewport
 
 ```text
-Compact header + H1/privacy line
-Source indicator → target selector
-Drop zone / Add images
+Suite header (logo · File Conversion · Other tools)
+From / To selectors
 JPEG background only when JPEG target
+Drop zone / Add images (page-wide drop overlay)
+Queue/results (sticky beside the form from tablet up)
 Advanced settings (collapsed)
-Queue/results
-Supporting pair copy/FAQ below
+Pair routes only: supporting copy/FAQ below
 ```
 
-Pair routes preselect and lock the registry pair. On `/`, the first valid file
+Pair routes preselect and lock the registry pair. On `/`, From may stay on
+“Detect from file” or be chosen first; otherwise the first valid file
 establishes the batch source. Other source types remain visible as mismatch errors.
-Remote URL imports are prohibited; clipboard image files use normal local gates.
+Files dragged anywhere on the tool page are accepted. Remote URL imports are
+prohibited; clipboard image files use normal local gates.
 
 ## Recommended homepage targets
 

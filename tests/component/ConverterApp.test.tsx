@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConverterApp } from "@/features/converter/ConverterApp";
 import { getPair } from "@/lib/registry";
@@ -7,8 +7,8 @@ import type { QueueItem } from "@/features/converter/useConverter";
 import type { ImageFormat } from "@/types/conversion";
 
 const state = {
-  source: "png" as ImageFormat,
-  target: "jpeg" as ImageFormat,
+  source: "png" as ImageFormat | null,
+  target: "jpeg" as ImageFormat | null,
   jpegBackground: "#FFFFFF",
   quality: 0.8,
   maxWidth: "",
@@ -27,6 +27,7 @@ const state = {
   errorCount: 0,
   busy: false,
   addFiles: vi.fn(),
+  setSource: vi.fn(),
   setTarget: vi.fn(),
   setJpegBackground: vi.fn(),
   setQuality: vi.fn(),
@@ -50,9 +51,42 @@ vi.mock("@/features/converter/useConverter", () => ({
 describe("ConverterApp controls", () => {
   afterEach(() => {
     state.items = [];
+    state.source = "png";
+    state.target = "jpeg";
+    state.pair = getPair("png-to-jpeg");
     state.doneCount = 0;
     state.errorCount = 0;
+    state.setSource.mockClear();
     cleanup();
+  });
+
+  it("keeps the homepage on the converter without marketing copy", () => {
+    render(<ConverterApp mode="home" />);
+    expect(screen.getByRole("heading", { level: 1, name: "File Conversion" })).toHaveClass(
+      "sr-only",
+    );
+    expect(screen.queryByTestId("home-copy")).not.toBeInTheDocument();
+    expect(screen.queryByText("by Alex Jungean")).not.toBeInTheDocument();
+    expect(screen.getByTestId("add-images-zone")).toBeInTheDocument();
+    expect(screen.getByLabelText("Conversion source")).toBeInTheDocument();
+    expect(screen.getByLabelText("Conversion target")).toBeInTheDocument();
+    expect(screen.getByText("Add images").compareDocumentPosition(screen.getByLabelText("Conversion source"))).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    );
+  });
+
+  it("lets the homepage choose From before files", () => {
+    state.source = null;
+    state.target = null;
+    render(<ConverterApp mode="home" />);
+    fireEvent.change(screen.getByLabelText("Conversion source"), { target: { value: "jpeg" } });
+    expect(state.setSource).toHaveBeenCalledWith("jpeg");
+  });
+
+  it("shows a page-wide overlay while files are dragged", () => {
+    render(<ConverterApp mode="home" />);
+    fireEvent.dragEnter(window, { dataTransfer: { types: ["Files"] } });
+    expect(screen.getByTestId("page-drop-overlay")).toHaveTextContent("Drop files here");
   });
 
   it("shows the JPEG background beside the target and keeps aspect locked", () => {

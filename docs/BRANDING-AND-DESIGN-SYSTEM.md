@@ -15,7 +15,8 @@ at [alexjungean.com](https://alexjungean.com) is the source for the shared shell
 | `--text-secondary` | `#bfbfbf` | supporting copy |
 | `--text-muted` | `#8f8f8f` | metadata/hints |
 | `--error` | `#d66f6f` | validation/destructive state |
-| `--product-accent` | `#10B981` | restrained product-specific state |
+| `--rule` | `#474644` | header/footer hairline |
+| `--product-accent` | `#f43f5e` | restrained product-specific state |
 
 The product accent is secondary. Navigation, typography, surfaces, footer, and
 focus behavior must still be recognizably aligned with the portfolio.
@@ -55,9 +56,9 @@ name is spelled and capitalized exactly **Alexandru Jungean**. The anchor opens
 `https://alexjungean.com` in a new tab with `rel="noopener noreferrer"`. Do not
 add `nofollow` or replace the link with plain text. If localization is
 introduced, `developedBy` stays English “Developed by”; the linked name and URL
-do not change. A compact legal-link row may sit above that attribution; tests
-must still assert the exact attribution text, destination, `_blank`, and
-`noopener noreferrer`.
+do not change. A compact legal-link row (Privacy, Terms, Cookies, Legal notice) sits
+beside that attribution. Tests must still assert the exact attribution
+text, destination, `_blank`, and `noopener noreferrer`.
 
 ```tsx
 <p className="text-xs text-text-muted">
@@ -81,5 +82,6 @@ Component and end-to-end tests must assert the exact text, destination,
 File input, detected source, and target are the first visual group. Keep the
 compact target selector visible; it is not an advanced control. Show JPEG
 background next to it only when relevant. Quality and dimensions use an
-accessible **Advanced settings** disclosure, closed by default. Supporting
-SEO copy stays below the working converter.
+accessible **Advanced settings** disclosure, closed by default. The homepage
+is the working converter; pair-route explanations stay below the tool, not
+on `/`.

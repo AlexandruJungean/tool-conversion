@@ -432,6 +432,37 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     [convertOne, lockedPair, options, state.failedPairs, state.items.length, state.source, state.target],
   );
 
+  const setSource = useCallback(
+    (source: ImageFormat | null) => {
+      if (lockedPair || state.items.length > 0) {
+        return;
+      }
+      if (!source) {
+        setState((current) => ({
+          ...current,
+          source: null,
+          target: null,
+          pairDisabled: false,
+          pairDisableReason: undefined,
+        }));
+        return;
+      }
+      const target = homepageTarget(source, state.failedPairs);
+      const quality = target === "jpeg" ? ENCODER_DEFAULTS.jpegQuality : ENCODER_DEFAULTS.webpQuality;
+      const found = findPair(source, target);
+      const failed = found ? state.failedPairs[found.id] : undefined;
+      setState((current) => ({
+        ...current,
+        source,
+        target,
+        quality,
+        pairDisabled: Boolean(failed),
+        pairDisableReason: failed,
+      }));
+    },
+    [lockedPair, state.failedPairs, state.items.length],
+  );
+
   const setTarget = useCallback(
     (target: ImageFormat) => {
       if (lockedPair || !state.source) {
@@ -681,6 +712,7 @@ export function useConverter(mode: ConverterMode, lockedPair?: ConversionPair) {
     errorCount,
     busy,
     addFiles,
+    setSource,
     setTarget,
     setJpegBackground,
     setQuality,

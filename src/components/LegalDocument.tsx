@@ -53,9 +53,9 @@ function SectionView({ section, depth }: { section: LegalSection; depth: 2 | 3 }
 
 export function LegalDocument({ document }: { document: LegalDocumentSpec }) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+    <main id="main" tabIndex={-1} className="page-shell flex-1 py-8 md:py-10">
       <LegalNav />
-      <article className="mt-4 space-y-8 text-sm leading-relaxed text-text-secondary">
+      <article className="legal-doc mt-4 max-w-3xl space-y-8 text-sm leading-relaxed text-text-secondary">
         <header className="space-y-3">
           <h1 className="font-display text-4xl font-semibold text-text">{document.heading}</h1>
           <p className="text-xs text-text-muted">

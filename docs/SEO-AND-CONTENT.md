@@ -35,7 +35,9 @@ return 404 and stay out of metadata and sitemap. AVIF and SVG remain unpublished
 
 ## Hierarchy
 
-`/` and every indexable pair route display the working drop/picker in the
-first viewport. Pair-specific explanations and FAQ follow the functional
-surface. A pair is indexable only when its registry row, browser capability,
-automatic quick path, metadata, tests, and sitemap entry all ship together.
+`/` is the working converter: the visible name lives in the header, and
+there is no homepage FAQ or marketing block. Every indexable pair route
+displays the drop/picker in the first viewport; pair-specific explanations
+and FAQ follow that surface. A pair is indexable only when its registry
+row, browser capability, automatic quick path, metadata, tests, and
+sitemap entry all ship together.

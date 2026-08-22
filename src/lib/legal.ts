@@ -6,6 +6,8 @@ export const OPERATOR = {
   name: "Alexandru Jungean",
   legalName: "Alexandru Jungean",
   url: "https://alexjungean.com",
+  portfolio: "https://alexjungean.com",
+  toolsIndex: "https://alexjungean.com/tools",
   email: "alex.jungean@gmail.com",
   phone: "+40 757 673 677",
   locality: "Cluj-Napoca",

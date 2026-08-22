@@ -127,10 +127,42 @@ test("homepage can start a new source after the last file is removed", async ({ 
   await expect(page.getByText(/This batch is JPEG/)).toHaveCount(0);
 });
 
-test("homepage supporting copy sits below the tool", async ({ page }) => {
+test("homepage From and To sit above the drop zone", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("home-copy")).toContainText("What File Conversion converts");
+  const from = page.getByLabel("Conversion source");
+  const to = page.getByLabel("Conversion target");
+  await expect(from).toHaveValue("");
+  await expect(to).toBeDisabled();
+  const fromBox = await from.boundingBox();
+  const zoneBox = await page.getByTestId("add-images-zone").boundingBox();
+  expect(fromBox && zoneBox && fromBox.y < zoneBox.y).toBe(true);
+
+  await from.selectOption("jpeg");
+  await expect(to).toBeEnabled();
+  await expect(to).toHaveValue("webp");
+});
+
+test("dragging files over the page shows a drop overlay", async ({ page }) => {
+  await page.goto("/");
+  const dataTransfer = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["x"], "drag.jpg", { type: "image/jpeg" }));
+    return transfer;
+  });
+  await page.dispatchEvent("body", "dragenter", { dataTransfer });
+  await expect(page.getByTestId("page-drop-overlay")).toBeVisible();
+  await expect(page.getByText("Drop files here")).toBeVisible();
+});
+
+test("homepage is the working tool", async ({ page }) => {
+  await page.goto("/");
   await expect(page.getByTestId("add-images-zone")).toBeInViewport();
+  await expect(page.getByRole("link", { name: "File Conversion" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Other tools" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "File Conversion" })).toHaveCount(1);
+  await expect(page.getByTestId("home-copy")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Questions" })).toHaveCount(0);
+  await expect(page.locator("header").getByRole("link", { name: "Privacy" })).toHaveCount(0);
 });
 
 test("reset and remove release previews from the page", async ({ page }) => {
