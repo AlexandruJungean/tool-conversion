@@ -3,7 +3,7 @@
 Browser-local still-image converter. Six registry pairs are published.
 
 **Production:** <https://convert.alexjungean.com>
-**Repo:** `git@github.com:AlexandruJungean/tool-conversion.git`
+**Repo:** `https://github.com/AlexandruJungean/tool-conversion.git`
 
 > Convert images without giving up your files.
 

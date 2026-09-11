@@ -8,7 +8,7 @@
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-conversion` |
 | Local WSL path | `~/projects/tool-conversion` |
-| `origin` | `git@github.com:AlexandruJungean/tool-conversion.git` |
+| `origin` | `https://github.com/AlexandruJungean/tool-conversion.git` |
 | Netlify site | `fileflip-convert` (`5ac74448-67e1-46b4-ac05-3b53aa1cdb8f`) |
 | Production URL | `https://convert.alexjungean.com` |
 | Default Netlify URL | `https://fileflip-convert.netlify.app` |

@@ -71,20 +71,14 @@ Domain management. Do not guess that hostname. Do not use the apex A-record
 
 TLS uses the existing `*.alexjungean.com` certificate.
 
-## SSH repository
+## Git remote
 
 ```text
-git@github.com:AlexandruJungean/tool-conversion.git
+https://github.com/AlexandruJungean/tool-conversion.git
 ```
 
-In a fresh WSL session, unlock the existing passphrase-protected key before Git:
-
-```bash
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-```
-
-Do not replace the saved `origin` URL with HTTPS.
+Remote is HTTPS. Use GitHub CLI (`gh auth login` / `gh auth setup-git`) if
+push asks for credentials. Do not switch `origin` back to SSH.
 
 ## Future CI/CD (not authorized)
 
