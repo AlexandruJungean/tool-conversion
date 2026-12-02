@@ -8,7 +8,7 @@ workflows, commits, or pushes for a release unless explicitly authorized.
 | Environment | URL |
 |---|---|
 | Local artifact | `http://127.0.0.1:3000` after `npm run build && npm start` |
-| Preview | `https://6a876a99fdec148cc90ea6ac--fileflip-convert.netlify.app` |
+| Preview | `https://<deploy-id>--fileflip-convert.netlify.app` |
 | Production | `https://convert.alexjungean.com` |
 
 ## Exact artifact
@@ -55,7 +55,7 @@ E2E_PORT=3010 CI=1 npm run test:e2e
 
 ## Netlify site
 
-Dedicated site `fileflip-convert` (`5ac74448-67e1-46b4-ac05-3b53aa1cdb8f`),
+Dedicated site `fileflip-convert`,
 no Git repo, no build command. First production deploy ID:
 `6a81cd2b2db1afeeaafa3d46`.
 

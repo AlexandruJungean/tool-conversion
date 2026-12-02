@@ -7,9 +7,8 @@
 | Item | Status |
 |---|---|
 | GitHub repo | private `AlexandruJungean/tool-conversion` |
-| Local WSL path | `~/projects/tool-conversion` |
 | `origin` | `https://github.com/AlexandruJungean/tool-conversion.git` |
-| Netlify site | `fileflip-convert` (`5ac74448-67e1-46b4-ac05-3b53aa1cdb8f`) |
+| Netlify site | `fileflip-convert` |
 | Production URL | `https://convert.alexjungean.com` |
 | Default Netlify URL | `https://fileflip-convert.netlify.app` |
 | Published deploy | `6a876a99fdec148cc90ea6ac` (exact local `out/`, no Netlify rebuild) |
@@ -22,7 +21,7 @@ No GitHub workflow, commit, or push was performed for the production cut.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a876a99fdec148cc90ea6ac--fileflip-convert.netlify.app` |
+| Draft smoke | pass — `https://<deploy-id>--fileflip-convert.netlify.app` |
 | Restore of that deploy ID | published 2026-08-20T20:59:52Z |
 | `https://convert.alexjungean.com` smoke | pass |
 | `https://fileflip-convert.netlify.app` smoke | pass |

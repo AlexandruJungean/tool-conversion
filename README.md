@@ -1,65 +1,93 @@
 # File Conversion
 
-Browser-local still-image converter. Six registry pairs are published.
+Convert images between JPEG, PNG, and WebP in the browser. Files are processed on your device and are never
+uploaded.
 
-**Production:** <https://convert.alexjungean.com>
-**Repo:** `https://github.com/AlexandruJungean/tool-conversion.git`
+**Live:** <https://convert.alexjungean.com>
 
-> Convert images without giving up your files.
+![File Conversion](public/og.png)
+
+## What it does
+
+- Converts exactly six pairs: `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`, `WebP → JPEG`, and
+  `WebP → PNG`.
+- Processes several files in one batch and downloads them one by one or as a ZIP built in the browser.
+- Applies the image orientation to the pixels and strips metadata.
+- Keeps transparency for PNG and WebP. JPEG output is flattened onto white or a background you choose.
+- Works without an account, with no analytics and no telemetry.
+
+## How it works
+
+```text
+user files
+-> MIME/extension + byte-signature + still-image validation
+-> full local decode + orientation normalization
+-> measured resource/capability gate
+-> transform + same-origin worker encode
+-> output MIME/signature verification
+-> local preview/download or client-created ZIP
+```
+
+- One typed conversion registry drives the tool configuration, the route metadata and copy, and the sitemap,
+  so a pair that is not in the registry cannot be reached.
+- Source and converted bytes, filenames, dimensions, and previews never leave the browser. Assets and codecs
+  are bundled same-origin, with no third-party scripts on tool routes.
+- Animation, SVG, AVIF, same-format conversions, and every other pair are rejected.
 
 ## Stack
 
-Next.js App Router, TypeScript, and Tailwind CSS, shipped as a static `out/`
-artifact on Netlify. Tool routes use no database, auth, object storage, upload
-endpoint, analytics, or telemetry. Visual system matches
-[alexjungean.com](https://alexjungean.com).
+Next.js App Router, TypeScript, and Tailwind CSS, exported as a static `out/` artifact and hosted on Netlify.
+Tests use Vitest for units and components and Playwright with axe for end-to-end and accessibility checks.
 
-## Product contract
+## Run locally
 
-Normative detail lives in [`docs/PRODUCT-SPEC.md`](docs/PRODUCT-SPEC.md). In short:
-
-- Exactly six pairs: `JPEG → PNG`, `JPEG → WebP`, `PNG → JPEG`, `PNG → WebP`,
-  `WebP → JPEG`, `WebP → PNG`.
-- Source and derived bytes, filenames, file-linked dimensions, previews, and
-  fingerprints never leave the browser.
-- Assets and codecs are bundled same-origin. No third-party scripts on tool routes.
-- Orientation is applied to pixels; metadata is stripped. PNG/WebP keep alpha;
-  JPEG flattens onto `#FFFFFF` or a user-chosen background.
-- Animation, SVG, AVIF, identity conversions, and every other pair are rejected.
-
-Public legal documents live at `/privacy`, `/terms`, `/cookies`, `/legal`,
-`/acceptable-use`, `/copyright`, `/disclaimer`, `/accessibility`, `/licenses`,
-and `/security`.
-
-Do not add GitHub workflows, Search Console changes, or paid services without
-explicit approval. Remaining production gates are in
-[`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md).
-
-## Local commands
+Requires Node 22 or newer.
 
 ```bash
-cd ~/projects/tool-conversion
 npm ci --ignore-scripts
+npm run dev
+```
+
+Checks:
+
+```bash
 npm run lint
 npm run typecheck
 npm test
 npm run build
 npm start
+npm run test:e2e
 ```
 
-`npm start` serves the built `out/` artifact, not the Next.js dev server.
-HTTP-only smoke: `BASE_URL=http://127.0.0.1:3000 npm run smoke`.
+`npm start` serves the built `out/` artifact, not the Next.js dev server. HTTP-only smoke test:
+`BASE_URL=http://127.0.0.1:3000 npm run smoke`.
 
 ## Documentation
 
-| File | Role |
+| Doc | What it covers |
 |---|---|
-| [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md) | Live hosts, deploy IDs, open gates |
-| [docs/PRODUCT-SPEC.md](docs/PRODUCT-SPEC.md) | Product, registry, and completion contract |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Runtime, workers, cleanup, network boundary |
-| [docs/SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md) | Threat model and privacy evidence |
-| [docs/UX-AND-INTERACTION.md](docs/UX-AND-INTERACTION.md) | First-page flow and interaction states |
-| [docs/BRANDING-AND-DESIGN-SYSTEM.md](docs/BRANDING-AND-DESIGN-SYSTEM.md) | Tokens, type, footer attribution |
-| [docs/SEO-AND-CONTENT.md](docs/SEO-AND-CONTENT.md) | Indexing and copy rules |
-| [docs/TESTING-AND-QUALITY.md](docs/TESTING-AND-QUALITY.md) | Fixtures, suite, and release checks |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Exact-artifact deploy and future CI |
+| [Product spec](docs/PRODUCT-SPEC.md) | Product, registry, and completion contract |
+| [Architecture](docs/ARCHITECTURE.md) | Runtime, workers, cleanup, network boundary |
+| [Security and privacy](docs/SECURITY-AND-PRIVACY.md) | Threat model and privacy evidence |
+| [UX and interaction](docs/UX-AND-INTERACTION.md) | First-page flow and interaction states |
+| [Testing](docs/TESTING-AND-QUALITY.md) | Fixtures, suite, and release checks |
+
+## Limits
+
+Still images only. HEIC, TIFF, ICO, AVIF, SVG, and animated images are not supported.
+
+## Related tools
+
+Part of a set of free browser tools listed at [alexjungean.com/tools](https://alexjungean.com/tools):
+
+- [File Compression](https://compress.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-compression))
+- [QR Generator](https://qr.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-qr-generator))
+- [Password Generator](https://password.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-password-generator))
+- [Internet Speed Test](https://speed.alexjungean.com) ([source](https://github.com/AlexandruJungean/tool-internet-speed))
+
+## License
+
+Proprietary. The source is public so it can be read and reviewed; copying, modifying, or reusing it needs
+written permission. See [LICENSE](LICENSE).
+
+Built by [Alexandru Jungean](https://alexjungean.com).
